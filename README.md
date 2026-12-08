@@ -11,6 +11,7 @@ Die Startseite orientiert sich am Kartenraster aus Entwurf A, die Live-Vorschau 
 - [A · Kartenraster](docs/design/a-kartenraster.png)
 - [B · Editorial](docs/design/b-editorial.png)
 - [C · Galerie mit Live-Vorschau](docs/design/c-live-vorschau.png)
+- [D · Hover mit Originalfarben](docs/design/d-hover-farbvorschau.png)
 
 ## Lokal starten
 

@@ -31,6 +31,8 @@ Portfolio- und Website-Service laufen mit Spring Boot. Der Preview-Service verwe
 
 Beim Darüberfahren wechseln die Vorschaubilder von Grau zu den Originalfarben des Portfolios. Besucher können direkt ausprobieren, wie sich die Website bedient, etwa eine Projekt-Unterseite bei **Orbit Studio** öffnen oder die Farben bei **Signal Works** umkehren. Mit einem hinterlegten Design-Prompt nehmen sie ihre Inspiration für das eigene Projekt mit.
 
+[Skizze zum Hover-Zustand](../docs/design/d-hover-farbvorschau.png)
+
 ## Gruppenmitglieder
 
 - Dion Arifi
