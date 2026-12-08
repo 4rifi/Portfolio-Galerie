@@ -4,6 +4,12 @@ Eine Galerie für Portfolio-Websites. Wähle den Ordner deines statischen Websit
 
 Die Projektdefinition für Modul 321 enthält den Fun-Faktor, die Gruppenmitglieder, die sieben Dienste und die Skizze. [Abgabe im Ordner `assignment`](assignment/README.md)
 
+## Mini-Demo
+
+Teste die Suche, die Farbwechsel der Vorschaubilder und die interaktiven Beispiel-Websites. In **Orbit Studio** kannst du eine Unterseite öffnen und den Design-Prompt kopieren. **Signal Works** hat einen Button, der die Farben umkehrt. [Mini-Demo öffnen](https://4rifi.github.io/Portfolio-Galerie/)
+
+Eigene Website-Ordner können in der [lokalen Vollversion](#lokal-starten) veröffentlicht werden.
+
 ## Designentwürfe
 
 Die Startseite orientiert sich am Kartenraster aus Entwurf A, die Live-Vorschau an der geteilten Ansicht aus Entwurf C. Beim Hover oder Tastaturfokus wechselt die Karte von Grau zu ihren Originalfarben. In der Live-Vorschau ist die Website von Anfang an farbig.

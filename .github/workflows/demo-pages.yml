@@ -1,0 +1,81 @@
+name: Publish portfolio demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/demo-pages.yml'
+      - 'examples/**'
+      - 'frontend/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'services/preview/package.json'
+      - 'scripts/build-demo.mjs'
+      - 'scripts/check-demo.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-demo-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run typecheck && npm run lint
+      - run: npx playwright install --with-deps chromium
+      - name: Build the gallery demo and render previews
+        run: npm run build:demo
+        env:
+          DEMO_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - name: Test the exported demo in Chromium
+        env:
+          DEMO_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          test_root="$RUNNER_TEMP/portfolio-demo"
+          base_path="${DEMO_BASE_PATH%/}"
+          if [ -n "$base_path" ]; then
+            mkdir -p "$test_root$(dirname "$base_path")"
+            ln -s "$PWD/frontend/out" "$test_root$base_path"
+          else
+            test_root="$PWD/frontend/out"
+          fi
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$test_root" &
+          preview_server=$!
+          trap 'kill "$preview_server"' EXIT
+          export DEMO_URL="http://127.0.0.1:4173$base_path/"
+          curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 1 --output /dev/null "$DEMO_URL"
+          node scripts/check-demo.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend/out
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the demo
+        id: deployment
+        uses: actions/deploy-pages@v4
