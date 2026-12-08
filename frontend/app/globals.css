@@ -131,6 +131,8 @@ button:disabled { cursor: wait; opacity: .62; }
 }
 
 .portfolio-thumbnail img { object-fit: cover; object-position: center top; }
+.portfolio-grid .portfolio-thumbnail img { filter: grayscale(1); transition: filter .2s ease; }
+.portfolio-grid .card-trigger:is(:hover, :focus-visible) .portfolio-thumbnail img { filter: none; }
 .thumbnail-placeholder { max-width: 90%; color: var(--muted); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
 .card-caption {
   display: flex;
@@ -238,4 +240,7 @@ dialog::backdrop { background: rgb(0 0 0 / 58%); }
   .portfolio-grid { grid-template-columns: 1fr; }
   .dialog-content { padding: 14px; }
   .form-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-grid .portfolio-thumbnail img { transition: none; }
 }
