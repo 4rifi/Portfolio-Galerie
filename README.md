@@ -2,6 +2,14 @@
 
 Eine Galerie für Portfolio-Websites. Wähle den Ordner deines statischen Website-Exports, ergänze deine Links und veröffentliche ihn. Auf der Startseite erscheint ein gerendertes Vorschaubild. Ein Klick öffnet die hochgeladene Website als interaktive Vorschau mit Socials, Repo und optionalem Design-Prompt.
 
+## Designentwürfe
+
+Die Startseite orientiert sich am Kartenraster aus Entwurf A, die Live-Vorschau an der geteilten Ansicht aus Entwurf C. Beim Hover oder Tastaturfokus wechselt die Karte von Grau zu ihren Originalfarben. In der Live-Vorschau ist die Website von Anfang an farbig.
+
+- [A · Kartenraster](docs/design/a-kartenraster.png)
+- [B · Editorial](docs/design/b-editorial.png)
+- [C · Galerie mit Live-Vorschau](docs/design/c-live-vorschau.png)
+
 ## Lokal starten
 
 Voraussetzungen sind Java 21, Maven und Node.js ab 22.
