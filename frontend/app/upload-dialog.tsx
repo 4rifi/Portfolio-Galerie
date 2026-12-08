@@ -102,7 +102,6 @@ export function UploadDialog({ onDismiss, onPublished }: Readonly<{
         <header className="dialog-header">
           <div>
             <h2 id="upload-title">Website hochladen</h2>
-            <p>Wähle den fertigen Exportordner deiner Website aus.</p>
           </div>
           <button type="button" className="icon-button" aria-label="Upload schliessen" onClick={onDismiss} disabled={busy}>×</button>
         </header>
@@ -110,7 +109,7 @@ export function UploadDialog({ onDismiss, onPublished }: Readonly<{
           <label className="folder-picker">
             <span className="upload-icon" aria-hidden="true">↑</span>
             <strong>{folder?.name ?? "Website-Ordner auswählen"}</strong>
-            <span id="folder-picker-info">{folder ? folder.files.length + " Dateien ausgewählt" : "Ordner mit index.html"}</span>
+            <span id="folder-picker-info">{folder ? "Dateien im Ordner · " + folder.files.length : "Wähle den Exportordner mit index.html"}</span>
             <input
               type="file"
               ref={(input) => {

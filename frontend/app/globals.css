@@ -18,6 +18,7 @@ button { color: inherit; cursor: pointer; }
 a { color: inherit; }
 button:disabled { cursor: wait; opacity: .62; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+::selection { background: var(--ink); color: var(--paper); }
 .shell { width: min(1640px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
 
 .site-header { border-bottom: 1px solid var(--ink); }
@@ -174,15 +175,14 @@ dialog {
   overflow: auto;
   padding: 0;
   border: 1px solid var(--ink);
+  border-radius: 0;
   background: var(--paper);
   color: var(--ink);
 }
 
 dialog::backdrop { background: rgb(0 0 0 / 58%); }
-.dialog-content { padding: 23px; }
-.dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 13px; margin-bottom: 18px; }
+.dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 13px; border-bottom: 1px solid var(--line-strong); padding: 19px 23px; }
 .dialog-header h2 { margin: 0; font-size: clamp(23px, 3vw, 34px); letter-spacing: -.06em; line-height: 1.12; overflow-wrap: anywhere; }
-.dialog-header p { margin: 5px 0 0; color: var(--muted); }
 .icon-button { flex-shrink: 0; width: 36px; height: 36px; border: 1px solid var(--line-strong); background: var(--paper); font-size: 25px; line-height: 1; }
 .icon-button:hover:not(:disabled) { background: var(--surface); }
 
@@ -251,19 +251,20 @@ dialog::backdrop { background: rgb(0 0 0 / 58%); }
 .prompt-block pre { margin: 0; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: var(--surface); font: 13px/1.5 ui-monospace, monospace; }
 .copy-status { font-size: 13px; margin: 6px 0 0; }
 
-.upload-dialog { width: 640px; }
-.upload-form { display: grid; gap: 17px; }
-.folder-picker { position: relative; display: grid; justify-items: center; gap: 3px; padding: 17px; border: 1px solid var(--line-strong); background: var(--surface); text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.upload-dialog { width: 690px; }
+.upload-form { display: grid; gap: 19px; padding: 23px; }
+.folder-picker { position: relative; display: grid; justify-items: center; gap: 5px; padding: 20px; border: 1px solid var(--line-strong); background: var(--surface); text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.folder-picker:hover { background: var(--surface-hover); }
 .folder-picker:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
 .folder-picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .folder-picker span { color: var(--muted); font-size: 12px; }
-.folder-picker .upload-icon { color: var(--ink); font-size: 24px; line-height: 1.1; }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.folder-picker .upload-icon { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size: 22px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .form-full { grid-column: 1 / -1; }
 .form-grid label { display: grid; gap: 4px; font-weight: 650; font-size: 13px; }
-.form-grid input, .form-grid textarea { width: 100%; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); padding: 8px; font-size: 14px; font-weight: 400; }
+.form-grid input, .form-grid textarea { width: 100%; min-height: 40px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); padding: 8px 10px; font-size: 14px; font-weight: 400; }
 .form-grid textarea { resize: vertical; }
-.form-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 9px; }
+.form-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 9px; border-top: 1px solid var(--line); padding-top: 16px; }
 .form-error { margin: 0; border-left: 3px solid var(--ink); padding-inline-start: 10px; }
 
 @media (max-width: 920px) {
@@ -283,7 +284,7 @@ dialog::backdrop { background: rgb(0 0 0 / 58%); }
   .filter-row { margin-bottom: 15px; }
   .gallery-results { padding-top: 17px; }
   .portfolio-grid { grid-template-columns: 1fr; }
-  .dialog-content { padding: 14px; }
+  .dialog-header, .upload-form { padding: 16px; }
   .form-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
