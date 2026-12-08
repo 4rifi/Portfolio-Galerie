@@ -56,4 +56,4 @@ flowchart LR
     Monitor[Monitoring] -.->|Health-Checks| Platform
 ```
 
-Die Gestaltung kombiniert ein eckiges Kartenraster in Grau und Weiss mit einer Detailansicht. Links stehen die Portfolios zur Auswahl, rechts ist die ausgewählte Website in Farbe bedienbar. [Skizze der Startseite](../docs/design/a-kartenraster.png) · [Skizze der Live-Vorschau](../docs/design/c-live-vorschau.png)
+Die Startseite zeigt grosse Vorschaubilder in einem eckigen Raster. In der Detailansicht nutzt die Website die verfügbare Breite und ist in ihren Originalfarben bedienbar. Projektlinks und Design-Prompt stehen unter der Website. [Skizze der Startseite](../docs/design/a-kartenraster.png) · [Aktuelle Mini-Demo](https://4rifi.github.io/Portfolio-Galerie/)
