@@ -7,39 +7,45 @@ import { PreviewDialog } from "./preview-dialog";
 import { UploadDialog } from "./upload-dialog";
 import { previewImage, type Portfolio } from "./portfolio";
 
-function PortfolioCard({ portfolio, onOpen }: Readonly<{
+function PortfolioThumbnail({ portfolio, sizes }: Readonly<{
   portfolio: Portfolio;
-  onOpen: () => void;
+  sizes: string;
 }>) {
   const [previewFailed, setPreviewFailed] = useState(false);
 
   return (
+    <span className="portfolio-thumbnail" aria-hidden="true">
+      <span className="thumbnail-placeholder">{previewFailed ? "Live-Vorschau öffnen" : portfolio.title}</span>
+      {!previewFailed && (
+        <Image
+          src={previewImage(portfolio.siteId)}
+          alt=""
+          fill
+          unoptimized
+          sizes={sizes}
+          onError={() => setPreviewFailed(true)}
+        />
+      )}
+    </span>
+  );
+}
+
+function PortfolioCard({ portfolio, onOpen }: Readonly<{
+  portfolio: Portfolio;
+  onOpen: () => void;
+}>) {
+  return (
     <article className="portfolio-card">
-      <button type="button" className="card-preview" onClick={onOpen} aria-label={"Live-Vorschau von " + portfolio.title + " öffnen"}>
-        <span className="card-preview-placeholder">
-          <span className="preview-mark" aria-hidden="true">↗</span>
-          <span>{previewFailed ? "Live-Vorschau öffnen" : portfolio.title}</span>
+      <button type="button" className="card-trigger" onClick={onOpen} aria-label={"Live-Vorschau von " + portfolio.title + " öffnen"}>
+        <PortfolioThumbnail portfolio={portfolio} sizes="(max-width: 615px) 100vw, (max-width: 920px) 50vw, 33vw" />
+        <span className="card-caption">
+          <span className="card-labels">
+            <strong className="card-title">{portfolio.title}</strong>
+            {portfolio.tags.length > 0 && <span className="card-tags">{portfolio.tags.join(" · ")}</span>}
+          </span>
+          <span className="card-arrow" aria-hidden="true">↗</span>
         </span>
-        {!previewFailed && (
-          <Image
-            src={previewImage(portfolio.siteId)}
-            alt=""
-            fill
-            unoptimized
-            sizes="(max-width: 615px) 100vw, (max-width: 920px) 50vw, 33vw"
-            onError={() => setPreviewFailed(true)}
-          />
-        )}
-        <span className="card-action" aria-hidden="true">Live-Vorschau <span>↗</span></span>
       </button>
-      <div className="card-info">
-        <button className="card-title" type="button" onClick={onOpen}>{portfolio.title}</button>
-        {portfolio.tags.length > 0 && (
-          <ul className="tags" aria-label="Tags">
-            {portfolio.tags.map((tag) => <li key={tag}>{tag}</li>)}
-          </ul>
-        )}
-      </div>
     </article>
   );
 }
@@ -90,31 +96,25 @@ export function Gallery() {
       <header className="site-header">
         <div className="shell header-inner">
           <Link className="wordmark" href="/" aria-label="Portfolio-Galerie Startseite">
-            <span className="brand-icon" aria-hidden="true"><i /><i /><i /><i /></span>
-            Portfolio<span className="wordmark-accent">Galerie</span>
+            Portfolio-Galerie
           </Link>
           <button className="button button-primary" type="button" onClick={() => setUploadOpen(true)}>
-            <span aria-hidden="true">+</span> Website hochladen
+            Website hochladen
           </button>
         </div>
       </header>
 
       <main className="shell">
-        <section className="hero" aria-labelledby="intro-title">
-          <h1 id="intro-title">Portfolios zum <em>Durchklicken<span>.</span></em></h1>
-          <p>Entdecke, wie andere ihre Arbeit zeigen. Öffne eine Website in der Vorschau oder teile dein eigenes Portfolio.</p>
-        </section>
-
         <section className="gallery" aria-labelledby="gallery-title">
           <div className="gallery-heading">
-            <h2 id="gallery-title">Entdecken</h2>
+            <h1 id="gallery-title">Entdecken</h1>
             <label className="search">
               <span aria-hidden="true">⌕</span>
               <input type="search" aria-label="Portfolios suchen" placeholder="Portfolios suchen" value={query} onChange={(event) => setQuery(event.target.value)} />
             </label>
           </div>
           {tags.length > 0 && (
-            <div className="filter-row" aria-label="Portfolios nach Tag filtern">
+            <div className="filter-row" role="group" aria-label="Portfolios nach Tag filtern">
               <button type="button" aria-pressed={!filter} onClick={() => setFilter("")}>Alle</button>
               {tags.map((tag) => (
                 <button key={tag} type="button" aria-pressed={filter === tag} onClick={() => setFilter(tag)}>{tag}</button>
@@ -122,35 +122,37 @@ export function Gallery() {
             </div>
           )}
 
-          {loadError ? (
-            <div className="empty" role="status">
-              <p>Die Galerie konnte nicht geladen werden.</p>
-              <button className="button button-secondary" type="button" onClick={() => {
-                setLoadError(false);
-                setRevision((previous) => previous + 1);
-              }}>Erneut laden</button>
-            </div>
-          ) : portfolios === null ? (
-            <div className="empty" role="status">Portfolios werden geladen …</div>
-          ) : entries.length === 0 ? (
-            <div className="empty">
-              <h3>Platz für dein Portfolio</h3>
-              <p>Lade einen Website-Export hoch und veröffentliche den ersten Eintrag.</p>
-              <button className="button button-primary" type="button" onClick={() => setUploadOpen(true)}>Website hochladen</button>
-            </div>
-          ) : visible.length === 0 ? (
-            <div className="empty">
-              <p>Keine Portfolios für diese Suche.</p>
-              <button className="button button-secondary" type="button" onClick={() => {
-                setQuery("");
-                setFilter("");
-              }}>Filter zurücksetzen</button>
-            </div>
-          ) : (
-            <div className="portfolio-grid">
-              {visible.map((portfolio) => <PortfolioCard key={portfolio.siteId} portfolio={portfolio} onOpen={() => setActive(portfolio)} />)}
-            </div>
-          )}
+          <div className="gallery-results">
+            {loadError ? (
+              <div className="empty" role="status">
+                <p>Die Galerie konnte nicht geladen werden.</p>
+                <button className="button button-secondary" type="button" onClick={() => {
+                  setLoadError(false);
+                  setRevision((previous) => previous + 1);
+                }}>Erneut laden</button>
+              </div>
+            ) : portfolios === null ? (
+              <div className="empty" role="status">Portfolios werden geladen …</div>
+            ) : entries.length === 0 ? (
+              <div className="empty">
+                <h2>Platz für dein Portfolio</h2>
+                <p>Lade einen Website-Export hoch und veröffentliche den ersten Eintrag.</p>
+                <button className="button button-primary" type="button" onClick={() => setUploadOpen(true)}>Website hochladen</button>
+              </div>
+            ) : visible.length === 0 ? (
+              <div className="empty">
+                <p>Keine Portfolios für diese Suche.</p>
+                <button className="button button-secondary" type="button" onClick={() => {
+                  setQuery("");
+                  setFilter("");
+                }}>Filter zurücksetzen</button>
+              </div>
+            ) : (
+              <div className="portfolio-grid">
+                {visible.map((portfolio) => <PortfolioCard key={portfolio.siteId} portfolio={portfolio} onOpen={() => setActive(portfolio)} />)}
+              </div>
+            )}
+          </div>
         </section>
 
         <footer className="footer">
