@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dienststatus | Portfolio-Galerie</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f5f0; color: #181917; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(820px, calc(100% - 36px)); margin: 4rem auto; }
+    h1 { font-size: clamp(2rem, 6vw, 4rem); letter-spacing: -.06em; margin: .5rem 0 1.6rem; }
+    a { color: inherit; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #deddd7; }
+    th, td { padding: .85rem; text-align: left; border-bottom: 1px solid #deddd7; }
+    td[data-state="UP"] { color: #146a42; }
+    td[data-state="DOWN"] { color: #9b2114; }
+    #message { color: #575952; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Portfolio-Galerie</a>
+    <h1>Dienststatus</h1>
+    <table>
+      <thead><tr><th>Dienst</th><th>Status</th><th>Antwortzeit</th></tr></thead>
+      <tbody id="services"></tbody>
+    </table>
+    <p id="message" role="status">Health-Checks laufen …</p>
+  </main>
+  <script type="module">
+    const rows = document.querySelector("#services");
+    const message = document.querySelector("#message");
+    async function refresh() {
+      try {
+        const response = await fetch("/monitor/status");
+        if (!response.ok) throw new Error();
+        const services = await response.json();
+        rows.replaceChildren(...services.map((service) => {
+          const row = document.createElement("tr");
+          row.insertCell().textContent = service.label;
+          const status = row.insertCell();
+          status.textContent = service.status === "UP" ? "Erreichbar" : "Ausgefallen";
+          status.dataset.state = service.status;
+          row.insertCell().textContent = service.latency === null ? "—" : service.latency + " ms";
+          return row;
+        }));
+        message.textContent = "Letzte Prüfung " + new Date().toLocaleTimeString("de-CH");
+      } catch {
+        message.textContent = "Dienststatus konnte nicht geladen werden.";
+      }
+      setTimeout(refresh, 3000);
+    }
+    void refresh();
+  </script>
+</body>
+</html>

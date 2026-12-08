@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Works</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #292749; color: #fcf4ea; font: 17px/1.5 system-ui, sans-serif; }
+header { border-bottom: 1px solid #fff4; padding: 24px 6vw; font-weight: 700; }
+main { padding: 8vh 6vw; }
+h1 { margin: 0 0 12px; font-size: clamp(3.4rem, 13vw, 10rem); letter-spacing: -.09em; line-height: .88; }
+p { margin: 15px 0 25px; }
+.panel { min-height: 180px; display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 12px; overflow: hidden; transform: rotate(-2deg); }
+.panel i { background: #bed7f8; }
+.panel i:nth-child(2) { background: #f06a91; }
+.panel i:nth-child(3) { background: #eef59c; }
+.panel i:nth-child(4) { background: #aa8cf3; }
+.panel i:nth-child(5) { background: #f2a07b; }
+.panel.reverse { direction: rtl; }
+button { margin-top: 26px; background: #eef59c; color: #292749; border: 0; border-radius: 5px; font: inherit; font-weight: 700; cursor: pointer; padding: 8px 13px; }
+</style>
+</head>
+<body>
+<header>Signal Works</header>
+<main>
+  <h1>Send a<br>signal.</h1>
+  <p>Digital typography and graphic experiments.</p>
+  <div class="panel" id="panel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <button type="button" id="flip" aria-pressed="false">Reverse the colours</button>
+</main>
+<script>
+  const control = document.getElementById("flip");
+  control.addEventListener("click", () => {
+    const reversed = document.getElementById("panel").classList.toggle("reverse");
+    control.setAttribute("aria-pressed", String(reversed));
+  });
+</script>
+</body>
+</html>

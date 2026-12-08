@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-galerie",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["frontend", "services/preview"],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:preview": "node services/preview/server.mjs",
+    "build": "npm run build --workspace frontend",
+    "typecheck": "npm run typecheck --workspace frontend",
+    "lint": "npm run lint --workspace frontend",
+    "seed": "node scripts/seed.mjs"
+  }
+}
