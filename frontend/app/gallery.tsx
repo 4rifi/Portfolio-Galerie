@@ -30,7 +30,7 @@ function PortfolioThumbnail({ portfolio, sizes }: Readonly<{
       <span className="thumbnail-placeholder">{previewFailed ? "Live-Vorschau öffnen" : portfolio.title}</span>
       {!previewFailed && (
         <Image
-          src={previewImage(portfolio.siteId)}
+          src={previewImage(portfolio)}
           alt=""
           fill
           unoptimized
@@ -62,8 +62,9 @@ function PortfolioCard({ portfolio, onOpen }: Readonly<{
   );
 }
 
-export function Gallery() {
-  const [portfolios, setPortfolios] = useState<Portfolio[] | null>(null);
+export function Gallery({ demoPortfolios }: Readonly<{ demoPortfolios?: Portfolio[] }>) {
+  const demo = demoPortfolios !== undefined;
+  const [portfolios, setPortfolios] = useState<Portfolio[] | null>(demoPortfolios ?? null);
   const [loadError, setLoadError] = useState(false);
   const [revision, setRevision] = useState(0);
   const [query, setQuery] = useState("");
@@ -73,6 +74,7 @@ export function Gallery() {
   const galleryTitle = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    if (demo) return;
     const controller = new AbortController();
     fetch("/api/portfolios", { signal: controller.signal, cache: "no-store" })
       .then((response) => {
@@ -84,7 +86,7 @@ export function Gallery() {
         if (!controller.signal.aborted) setLoadError(true);
       });
     return () => controller.abort();
-  }, [revision]);
+  }, [demo, revision]);
 
   const entries = portfolios ?? [];
   const tags = [...new Set(entries.flatMap((item) => item.tags))].sort((first, second) => first.localeCompare(second, "de"));
@@ -118,9 +120,13 @@ export function Gallery() {
           <Link className="wordmark" href="/" aria-label="Portfolio-Galerie Startseite" onClick={showGallery}>
             Portfolio-Galerie
           </Link>
-          <button className="button button-primary" type="button" onClick={() => setUploadOpen(true)}>
-            Website hochladen
-          </button>
+          {demo ? (
+            <span className="demo-label">Mini-Demo</span>
+          ) : (
+            <button className="button button-primary" type="button" onClick={() => setUploadOpen(true)}>
+              Website hochladen
+            </button>
+          )}
         </div>
       </header>
 
@@ -203,8 +209,17 @@ export function Gallery() {
         )}
 
         <footer className="footer">
-          <span>Portfolio-Galerie</span>
-          <a href="/monitor">Dienststatus <span aria-hidden="true">↗</span></a>
+          {demo ? (
+            <>
+              <span>Beispiel-Websites</span>
+              <a href="https://github.com/4rifi/Portfolio-Galerie#lokal-starten">Vollversion mit Upload <span aria-hidden="true">↗</span></a>
+            </>
+          ) : (
+            <>
+              <span>Portfolio-Galerie</span>
+              <a href="/monitor">Dienststatus <span aria-hidden="true">↗</span></a>
+            </>
+          )}
         </footer>
       </main>
       {uploadOpen && <UploadDialog onDismiss={() => setUploadOpen(false)} onPublished={published} />}

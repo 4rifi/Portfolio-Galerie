@@ -60,6 +60,7 @@ button:disabled { cursor: wait; opacity: .62; }
 .button-secondary { background: var(--paper); border-color: var(--line-strong); }
 .button-secondary:hover:not(:disabled) { background: var(--surface); }
 .header-inner .button { flex: 0 0 auto; white-space: nowrap; }
+.demo-label { flex: 0 0 auto; color: var(--muted); font-size: 14px; font-weight: 650; }
 
 .gallery { padding: clamp(30px, 5vw, 72px) 0 46px; }
 .gallery-heading {

@@ -9,6 +9,7 @@ export interface Portfolio {
   originalUrl: string;
   prompt: string;
   siteUrl: string;
+  previewUrl?: string;
   publishedAt: string;
 }
 
@@ -17,6 +18,6 @@ export interface SiteUpload {
   siteUrl: string;
 }
 
-export function previewImage(siteId: string) {
-  return "/api/previews/" + siteId + ".png";
+export function previewImage(portfolio: Portfolio) {
+  return portfolio.previewUrl ?? "/api/previews/" + portfolio.siteId + ".png";
 }

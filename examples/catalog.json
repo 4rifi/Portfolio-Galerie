@@ -1,0 +1,35 @@
+[
+  {
+    "folder": "orbit",
+    "title": "Orbit Studio",
+    "description": "Ein spielerisches Studio-Portfolio mit grosser Typografie und einer Projekt-Unterseite.",
+    "tags": [
+      "Beispiel",
+      "Interaktiv",
+      "Webdesign"
+    ],
+    "prompt": "Entwirf ein Portfolio mit einer dunklen Bühne, grossen Headlines und einem hellen Akzent. Gib der Projektansicht viel Freiraum."
+  },
+  {
+    "folder": "form",
+    "title": "Form und Fläche",
+    "description": "Ein reduziertes Portfolio für Formstudien und Editorial Design.",
+    "tags": [
+      "Beispiel",
+      "Minimalistisch",
+      "Editorial"
+    ],
+    "prompt": ""
+  },
+  {
+    "folder": "signal",
+    "title": "Signal Works",
+    "description": "Ein farbiges Experiment mit digitaler Typografie und einer interaktiven Farbfläche.",
+    "tags": [
+      "Beispiel",
+      "Interaktiv",
+      "Typografie"
+    ],
+    "prompt": ""
+  }
+]

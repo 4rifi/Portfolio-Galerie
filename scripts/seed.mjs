@@ -2,31 +2,9 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
+import examples from "../examples/catalog.json" with { type: "json" };
 
 const gateway = "http://127.0.0.1:3210";
-const examples = [
-  {
-    folder: "orbit",
-    title: "Orbit Studio",
-    description: "Ein spielerisches Studio-Portfolio mit grosser Typografie und einer Projekt-Unterseite.",
-    tags: ["Beispiel", "Interaktiv", "Webdesign"],
-    prompt: "Entwirf ein Portfolio mit einer dunklen Bühne, grossen Headlines und einem hellen Akzent. Gib der Projektansicht viel Freiraum.",
-  },
-  {
-    folder: "form",
-    title: "Form und Fläche",
-    description: "Ein reduziertes Portfolio für Formstudien und Editorial Design.",
-    tags: ["Beispiel", "Minimalistisch", "Editorial"],
-    prompt: "",
-  },
-  {
-    folder: "signal",
-    title: "Signal Works",
-    description: "Ein farbiges Experiment mit digitaler Typografie und einer interaktiven Farbfläche.",
-    tags: ["Beispiel", "Interaktiv", "Typografie"],
-    prompt: "",
-  },
-];
 
 async function request(path, options) {
   const response = await fetch(gateway + path, { ...options, signal: AbortSignal.timeout(20_000) });
