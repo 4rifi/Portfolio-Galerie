@@ -12,7 +12,7 @@ Eigene Website-Ordner können in der [lokalen Vollversion](#lokal-starten) verö
 
 ## Designentwürfe
 
-Die Startseite orientiert sich am Kartenraster aus Entwurf A, die Live-Vorschau an der geteilten Ansicht aus Entwurf C. Beim Hover oder Tastaturfokus wechselt die Karte von Grau zu ihren Originalfarben. In der Live-Vorschau ist die Website von Anfang an farbig.
+Auf der Startseite stehen grosse Vorschaubilder direkt unter der Kopfzeile. Suche und Tag-Filter lassen sich dort öffnen. Beim Hover oder Tastaturfokus wechselt die Karte von Grau zu ihren Originalfarben. Die Live-Vorschau nutzt die verfügbare Breite und zeigt die Website in Originalfarben. Projektlinks und Design-Prompt stehen darunter.
 
 - [A · Kartenraster](docs/design/a-kartenraster.png)
 - [B · Editorial](docs/design/b-editorial.png)
@@ -91,7 +91,7 @@ npm run lint
 npm run build
 ```
 
-Der lokale Check hat Typecheck, Lint, den Frontend-Build und vier Maven-Tests bestanden. Der Test mit MockMvc lädt ein ZIP über den HTTP-Controller hoch und prüft den Abruf der Startseite, einer Projekt-Unterseite und des Stylesheets. Für den Ordnertransfer wurde geprüft, dass der Website-Service die erzeugten Upload-Daten samt Unterseite und Stylesheet korrekt speichert. Browser-Demo und Ausfalltest stehen noch aus.
+Der lokale Check hat Typecheck, Lint, den Frontend-Build und vier Maven-Tests bestanden. Der Test mit MockMvc lädt ein ZIP über den HTTP-Controller hoch und prüft den Abruf der Startseite, einer Projekt-Unterseite und des Stylesheets. Für den Ordnertransfer wurde geprüft, dass der Website-Service die erzeugten Upload-Daten samt Unterseite und Stylesheet korrekt speichert. Die statische Mini-Demo wird im GitHub-Pages-Workflow im Browser geprüft. Der Ende-zu-Ende-Test über das Gateway und der Ausfalltest stehen noch aus.
 
 Für den Ende-zu-Ende-Test eignet sich der Ordner `examples/orbit`. Prüft die frisch gerenderte Karte, die Navigation zur Unterseite im Iframe, die hinterlegten Social- und Repo-Links, **Prompt kopieren** und den Direktlink. Beim Direktlink sind die Fälle mit Original-URL und mit gehosteter URL vorgesehen.
 

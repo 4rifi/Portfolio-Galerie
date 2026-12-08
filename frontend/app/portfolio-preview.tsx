@@ -23,7 +23,7 @@ export function PortfolioPreview({ portfolio, onBack }: Readonly<{
   const [copyStatus, setCopyStatus] = useState("");
 
   useEffect(() => {
-    title.current?.focus({ preventScroll: true });
+    title.current?.focus();
   }, []);
 
   async function copyPrompt() {
@@ -37,15 +37,12 @@ export function PortfolioPreview({ portfolio, onBack }: Readonly<{
 
   return (
     <section className="portfolio-preview" aria-labelledby="preview-title">
-      <button className="preview-back" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Zur Galerie
-      </button>
       <header className="preview-heading">
-        <div>
-          <h1 id="preview-title" ref={title} tabIndex={-1}>{portfolio.title}</h1>
-          <p>Live-Vorschau</p>
-        </div>
-        <a className="button button-primary" href={portfolio.originalUrl || portfolio.siteUrl} target="_blank" rel="noreferrer">
+        <button className="preview-back" type="button" onClick={onBack}>
+          <span aria-hidden="true">←</span> Zur Galerie
+        </button>
+        <h1 id="preview-title" ref={title} tabIndex={-1}>{portfolio.title}</h1>
+        <a className="button button-secondary" href={portfolio.originalUrl || portfolio.siteUrl} target="_blank" rel="noreferrer">
           Website öffnen <span aria-hidden="true">↗</span>
         </a>
       </header>

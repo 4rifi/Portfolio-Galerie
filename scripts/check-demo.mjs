@@ -25,6 +25,9 @@ try {
   assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "none");
 
   const search = page.getByRole("searchbox", { name: "Portfolios suchen" });
+  await search.waitFor({ state: "hidden" });
+  const searchToggle = page.getByRole("button", { name: /^Suche/ });
+  await searchToggle.click();
   await search.fill("Signal");
   await orbit.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Live-Vorschau von Signal Works öffnen" }).waitFor();
@@ -34,10 +37,15 @@ try {
   await orbit.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Live-Vorschau von Form und Fläche öffnen" }).waitFor();
   await page.getByRole("button", { name: "Alle", exact: true }).click();
+  await searchToggle.click();
+  await search.waitFor({ state: "hidden" });
 
   await orbit.click();
   await page.getByRole("heading", { name: "Orbit Studio", level: 1 }).waitFor();
-  const frame = page.frameLocator('iframe[title="Interaktive Vorschau von Orbit Studio"]');
+  assert.equal(await page.getByRole("navigation", { name: "Portfolio-Auswahl" }).count(), 0);
+  const orbitFrame = 'iframe[title="Interaktive Vorschau von Orbit Studio"]';
+  assert.ok(await page.locator(orbitFrame).evaluate((iframe) => iframe.getBoundingClientRect().width >= iframe.closest("main").clientWidth - 3));
+  const frame = page.frameLocator(orbitFrame);
   await frame.getByRole("link", { name: "Selected work", exact: true }).click();
   await frame.getByRole("heading", { name: /Selected\s*work/i }).waitFor();
   await page.getByRole("button", { name: "Prompt kopieren", exact: true }).click();
@@ -45,18 +53,22 @@ try {
   const directUrl = await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href");
   assert.equal(new URL(directUrl, url).href, new URL("demo/sites/orbit/", url).href);
 
-  await page.getByRole("button", { name: "Signal Works", exact: true }).click();
+  const back = page.getByRole("button", { name: "Zur Galerie" });
+  await back.click();
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Live-Vorschau von Orbit Studio öffnen");
+  await page.getByRole("button", { name: "Live-Vorschau von Signal Works öffnen" }).click();
   const signal = page.frameLocator('iframe[title="Interaktive Vorschau von Signal Works"]');
   const flip = signal.getByRole("button", { name: "Reverse the colours", exact: true });
   await flip.click();
   assert.equal(await flip.getAttribute("aria-pressed"), "true");
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Zur Galerie" }).click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await back.click();
   await orbit.waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
-  console.log("Demo verified: three screenshots, color on hover, search, filtering, iframe navigation, clipboard, direct link, and mobile layout.");
+  console.log("Demo verified: three screenshots, color on hover, collapsible search and filters, full-width preview, iframe navigation, gallery return, clipboard, direct link, and mobile layout.");
 } finally {
   await browser.close();
 }
