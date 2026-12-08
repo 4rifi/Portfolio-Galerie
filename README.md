@@ -2,6 +2,8 @@
 
 Eine Galerie für Portfolio-Websites. Wähle den Ordner deines statischen Website-Exports, ergänze deine Links und veröffentliche ihn. Auf der Startseite erscheint ein gerendertes Vorschaubild. Ein Klick öffnet die hochgeladene Website als interaktive Vorschau mit Socials, Repo und optionalem Design-Prompt.
 
+Die Projektdefinition für Modul 321 enthält den Fun-Faktor, die Gruppenmitglieder, die sieben Dienste und die Skizze. [Abgabe im Ordner `assignment`](assignment/README.md)
+
 ## Designentwürfe
 
 Die Startseite orientiert sich am Kartenraster aus Entwurf A, die Live-Vorschau an der geteilten Ansicht aus Entwurf C. Beim Hover oder Tastaturfokus wechselt die Karte von Grau zu ihren Originalfarben. In der Live-Vorschau ist die Website von Anfang an farbig.
