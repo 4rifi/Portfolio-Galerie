@@ -33,10 +33,12 @@ Voraussetzungen sind Java 21, Maven und Node.js ab 22.
 ```sh
 npm ci
 npx playwright install chromium
-npm run dev
+npm start
 ```
 
 Die Startseite ist unter [localhost:3210](http://localhost:3210/) erreichbar. `npm run seed` lädt in einem zweiten Terminal drei mitgelieferte Beispiel-Websites über das Gateway hoch. Das Beispiel **Orbit Studio** enthält eine Projekt-Unterseite und einen kopierbaren Design-Prompt. **Signal Works** hat einen Button, der die Farbreihenfolge wechselt.
+
+`npm start` baut das Frontend vor dem Start der Dienste. Für Änderungen am Frontend ist `npm run dev` der Entwicklungsmodus.
 
 Die Website-Dateien, Portfolio-Einträge und Vorschaubilder werden in `.data/` gespeichert. `GALLERY_DATA_DIR` kann auf ein anderes lokales Verzeichnis zeigen. `MAVEN_BIN` kann auf eine vorhandene Maven-Binary zeigen, falls `mvn` nicht auf dem Pfad liegt.
 
@@ -102,6 +104,6 @@ Mit `npm run check:local` startet ein Browser-Test den Stack in einem temporäre
 
 Für den Ende-zu-Ende-Test eignet sich der Ordner `examples/orbit`. Prüft die frisch gerenderte Karte, die Navigation zur Unterseite im Iframe, die hinterlegten Social- und Repo-Links, **Prompt kopieren** und den Direktlink. Beim Direktlink sind die Fälle mit Original-URL und mit gehosteter URL vorgesehen.
 
-Für einen reproduzierbaren Ausfalltest startet ihr `npm run dev -- --without-preview` und in einem zweiten Terminal `npm run dev:preview`. Sobald die Vorschau funktioniert, beendet ihr den zweiten Prozess und ladet die Galerie neu. Ein neuer Eintrag soll einen Platzhalter erhalten und weiter anklickbar sein. Das Monitoring soll den Preview-Service als ausgefallen anzeigen. Bereits im Browser gespeicherte Vorschaubilder können weiter sichtbar bleiben.
+Für einen reproduzierbaren Ausfalltest startet ihr `npm start -- --without-preview` und in einem zweiten Terminal `npm run dev:preview`. Sobald die Vorschau funktioniert, beendet ihr den zweiten Prozess und ladet die Galerie neu. Ein neuer Eintrag soll einen Platzhalter erhalten und weiter anklickbar sein. Das Monitoring soll den Preview-Service als ausgefallen anzeigen. Bereits im Browser gespeicherte Vorschaubilder können weiter sichtbar bleiben.
 
 Der Wechsel von einer Galerie-Karte in eine grosse Live-Vorschau orientiert sich am [Vorschauablauf von 21st.dev](https://21st.dev/changelog).

@@ -31,12 +31,14 @@ jobs:
           java-version: '21'
           cache: maven
       - run: npm ci
-      - run: npm run lint && npm run typecheck && npm run build
+      - run: npm run lint && npm run typecheck
       - run: mvn -B test
-      - run: npx playwright install --with-deps chromium
+      - id: chromium
+        run: npx playwright install --with-deps chromium
       - name: Verify upload and recovery with all local services
         run: npm run check:local
       - name: Verify the static example gallery
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         env:
           DEMO_BASE_PATH: /Portfolio-Galerie
         run: |

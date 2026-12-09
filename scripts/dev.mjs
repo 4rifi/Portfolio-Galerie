@@ -5,9 +5,13 @@ import { setTimeout as delay } from "node:timers/promises";
 import { registerService } from "../services/register.mjs";
 
 const project = resolve(import.meta.dirname, "..");
+const frontend = resolve(project, "frontend");
+const next = resolve(project, "node_modules/next/dist/bin/next");
+const production = process.argv.includes("--production");
 const environment = {
   ...process.env,
   GALLERY_DATA_DIR: process.env.GALLERY_DATA_DIR ?? resolve(project, ".data"),
+  GALLERY_DEMO: "0",
   NEXT_TELEMETRY_DISABLED: "1",
 };
 const children = new Set();
@@ -47,15 +51,15 @@ function service(name, command, args, { cwd = project, required = true } = {}) {
   });
 }
 
-async function waitForHealth(port) {
+async function waitForHealth(port, path = "/actuator/health") {
   for (let attempt = 0; attempt < 60 && !stopping; attempt++) {
-    const result = await fetch("http://127.0.0.1:" + port + "/actuator/health", {
+    const result = await fetch("http://127.0.0.1:" + port + path, {
       signal: AbortSignal.timeout(1000),
     }).catch(() => null);
     if (result?.ok) return;
     await delay(1000);
   }
-  throw new Error("The service on port " + port + " did not become ready.");
+  throw new Error("The service on port " + port + " did not respond at " + path + ".");
 }
 
 async function javaService(name, mainClass) {
@@ -69,6 +73,11 @@ process.once("SIGINT", () => void stop(0));
 process.once("SIGTERM", () => void stop(0));
 
 try {
+  if (production) {
+    const build = launch(process.execPath, [next, "build"], frontend);
+    if (await exitCode(build)) throw new Error("Next.js could not build the frontend.");
+  }
+
   const build = launch(process.env.MAVEN_BIN ?? "mvn", [
     "-q", "compile", "dependency:build-classpath", "-Dmdep.outputFile=target/runtime-classpath", "-DincludeScope=runtime",
   ]);
@@ -85,10 +94,12 @@ try {
   }
 
   service("frontend", process.execPath, [
-    resolve(project, "node_modules/next/dist/bin/next"), "dev", "--hostname", "127.0.0.1", "--port", "3211",
-  ], { cwd: resolve(project, "frontend") });
+    next, production ? "start" : "dev", "--hostname", "127.0.0.1", "--port", "3211",
+  ], { cwd: frontend });
   await waitForHealth(3211);
   deregisterFrontend = registerService("frontend", 3211);
+  await waitForHealth(3210, "/api/portfolios");
+  await waitForHealth(3210, "/");
   console.log("Gallery: http://localhost:3210/");
   console.log("Monitoring: http://localhost:3215/monitor");
 } catch (error) {

@@ -97,7 +97,7 @@ let stack;
 let preview;
 let browser;
 try {
-  stack = start("scripts/dev.mjs", "--without-preview");
+  stack = start("scripts/dev.mjs", "--production", "--without-preview");
   await waitForServices("DOWN");
   await waitFor("the portfolio API at the gateway", async () => (await get(galleryUrl + "/api/portfolios")).ok);
   preview = start("services/preview/server.mjs");
@@ -110,6 +110,10 @@ try {
     permissions: ["clipboard-read", "clipboard-write"],
   });
   const page = await context.newPage();
+  page.on("pageerror", (error) => console.error("Browser error:", error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") console.error("Browser console:", message.text());
+  });
 
   const listUrl = galleryUrl + "/api/portfolios";
   const pending = Promise.withResolvers();
