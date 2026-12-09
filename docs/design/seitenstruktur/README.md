@@ -2,23 +2,32 @@
 
 Vier Seiten mit eckigen Formen, feinen Linien und einer grauweissen Oberfläche. Die Portfolio-Vorschauen bringen ihre eigenen Farben mit.
 
-## Startseite
+## Intro beim Laden
 
-`/` führt mit einer Begrüssung und einer Beispielvorschau in die Galerie. **Galerie öffnen** und **Website hochladen** sind direkt erreichbar.
+Beim Öffnen von `/` erscheint der weisse Willkommensbildschirm während eines tatsächlichen Ladevorgangs. Unter der Begrüssung stehen «Inspire others. Find inspiration.» und «Getting the gallery ready…». Die schmale graue Leiste bewegt sich, bis die Inhalte für den Einstieg bereit sind. Sind sie schon geladen, öffnet sich die Startseite direkt.
 
-![Startseite mit Begrüssung, Orbit Studio als grauer Beispielvorschau und grauer Ladeleiste](01-startseite.png)
-
-## Startseite beim Hover
-
-Die dünne Ladeleiste begleitet den Einstieg. Wenn der Mauszeiger über ihr steht, wird der gefüllte Teil warmorange.
-
-![Dieselbe Startseite mit orange gefärbter Ladeleiste unter dem Mauszeiger](02-startseite-hover.png)
+![Weisser Intro-Bildschirm mit Begrüssung, kurzer Statuszeile und grauer Ladeleiste](07-intro.png)
 
 ## Startseite mit Galeriewand
 
-Der grosse Rahmen zeigt eine helle Galeriewand mit gerahmten Vorschauen veröffentlichter Nutzer-Websites. Beim Hover erscheint das gewählte Portfolio in seinen Originalfarben. Ein Klick führt zur interaktiven Vorschau. Die drei Demo-Websites dienen hier als Beispielmotive.
+Die helle Galeriewand zeigt veröffentlichte Nutzer-Websites in eigenen Rahmen und startet in Grau. **Galerie öffnen** und **Website hochladen** sind direkt erreichbar. Die drei Demo-Websites dienen im Entwurf als Beispielmotive.
 
-![Startseite mit gerahmter Galeriewand. Orbit Studio erscheint beim Hover in Grün, die zwei übrigen Websites in Graustufen.](06-startseite-galeriewand.png)
+![Startseite mit drei gerahmten Website-Vorschauen in Grau](08-galeriewand-grau.png)
+
+### Galeriewand beim Hover
+
+Beim Hover blendet die einzelne Vorschau weich in ihre Originalfarben. Beim Verlassen geht sie zurück zu Grau. Ein Klick öffnet die interaktive Vorschau.
+
+![Auf der Galeriewand erscheint Orbit Studio unter dem Mauszeiger in seinen Originalfarben](09-galeriewand-hover.png)
+
+<details>
+<summary>Frühere Startseitenentwürfe</summary>
+
+- [Startseite mit Einzelvorschau](01-startseite.png)
+- [Orangefarbene Ladeleiste beim Hover](02-startseite-hover.png)
+- [Erster Entwurf der Galeriewand](06-startseite-galeriewand.png)
+
+</details>
 
 ## Galerie
 
@@ -95,6 +104,28 @@ Show a tiny real desktop cursor hovering the Orbit Studio artwork, with Orbit in
 
 ```text
 Use case: precise-object-edit. Keep the supplied landing-page mockup. Change ONLY the contents of the two smaller pictures hung on the FAR RIGHT of the framed gallery wall. Transform those two entire website pictures into completely desaturated grayscale: replace the beige and orange-red of the top-right “Shape and space.” site with exactly neutral shades of gray, and replace the purple background and every colorful swatch in the bottom-right “Send a signal.” site with exactly neutral shades of gray. Preserve those websites, their composition, language and copies and their physical framing. Keep the large left Orbit Studio picture in its EXISTING full green and lime color, with the existing mouse pointer showing it is the one under hover. The left-hand website UI, the text, the buttons, the photo frame, light gallery wall, shadows, gray progress bar, and the 16:9 layout stay exactly as in the input. Please retain precise legibility. This is strictly a local color edit of the two small right artworks, with no resizing, repositioning, or crop.
+```
+
+### Intro beim Laden
+
+```text
+Use case: ui-mockup. Build a high-fidelity browser viewport image for the brief real loading state of an independent website, the Portfolio Internet Gallery. A wide 16:9 desktop screenshot, pure white #ffffff flat edge-to-edge canvas, generous deliberate negative space. This is a singular, almost empty title screen. There are NO headers, navigation, logo, framed art, images, website screenshots, buttons, browser bars, gradients, decorative grids or cards anywhere.
+
+Centered in the viewport, place one beautifully typeset compact stack using a precise black Swiss editorial grotesk. The smaller first line reads exactly “Welcome to the”. The commanding strong black headline reads exactly “Portfolio Internet Gallery”, set in a single well-fitted wide line around 74px, slightly tight tracking. Place a small quieter slate gray subtitle exactly “Inspire others. Find inspiration.” beneath with breathing room. After a clearer gap, add the very small but legible neutral-gray status “Getting the gallery ready…” followed by a thin square-ended horizontal progress track about 260 pixels across. The track is light neutral gray and has a shorter dark-gray segment within it, conveying a small moving line during actual loading. No percentage, spinner, timing label or illustration. Typography and track all grayscale. The white well-balanced whitespace and restraint should make this look like the real opening frame of a refined minimal art gallery website, not a slide or poster.
+```
+
+### Galeriewand in Graustufen
+
+```text
+Use case: precise-object-edit. Image 1 is our finished landing page with the right-side black picture frame looking onto a physical gallery wall. Produce the exact same full 16:9 page as its neutral resting state, immediately after initial content has loaded.
+
+Do ONLY these three changes: (1) change the green/lime Orbit Studio image inside the larger LEFT frame on the gallery wall to genuine, fully neutral grayscale. Keep its typography, illustrations and contents, preserving their light/dark contrasts. The two smaller pictures already in gray should remain gray. (2) remove the small desktop mouse cursor over the Orbit Studio panel. (3) erase the entire small gray progress line close to the bottom center of the overall page; restore the matching pure white background there. This line belongs to a separate loading screen. The page should have no loading controls, progress line, or captions added here. Preserve the exact crop, heading, text including “Portfolio Internet Gallery”, top wordmark, layout, French-free German copy, both square buttons, empty white space, outer picture frame, all inner frames and shadows. Do not redesign the wall or touch the rest of the website. The whole screenshot must appear monochrome white, black and neutral gray.
+```
+
+### Galeriewand beim Hover
+
+```text
+Use case: precise-object-edit for one matching user interaction state. On the supplied 16:9 portfolio-gallery landing-page image, erase ONLY the narrow gray progress line near the bottom center and restore the pure white background there. The loading indicator now belongs to a different screen. Keep the identical full landing page, exact wording and typography, spacing, gallery wall, shadows, photo frames, and two square buttons. In the gallery wall, keep the Orbit Studio image on the left in original deep green and lime with its existing small desktop cursor visibly hovering over it. The other two websites on the right stay strictly neutral grayscale with their same designs. Do not alter dimensions, artwork, composition, orientation or crop. No color outside the currently hovered Orbit Studio website.
 ```
 
 </details>
