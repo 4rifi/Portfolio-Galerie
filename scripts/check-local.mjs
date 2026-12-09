@@ -69,7 +69,17 @@ async function publish(page, title) {
   return page.url();
 }
 
-async function checkRenderedPreview(page, title) {
+async function checkRenderedPreview(page, title, detailUrl) {
+  const slug = new URL(detailUrl).pathname.split("/").at(-1);
+  const portfolio = await get(galleryUrl + "/api/portfolios/" + slug);
+  assert.ok(portfolio.ok, "The published portfolio is available through the gateway.");
+  const { siteId } = await portfolio.json();
+  await waitFor("the rendered preview for " + title, async () => {
+    const response = await get(galleryUrl + "/api/previews/" + siteId + ".png");
+    const png = response.ok && response.headers.get("content-type") === "image/png";
+    await response.arrayBuffer();
+    return png;
+  });
   await page.goto(galleryUrl + "/galerie");
   const image = previewLink(page, title).locator("img");
   const dimensions = await image.evaluate(async (element) => {
@@ -149,7 +159,7 @@ try {
   const directUrl = await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href");
   assert.match(directUrl, /^http:\/\/127\.0\.0\.1:3213\/sites\/[a-f0-9-]+\/$/);
   assert.ok((await get(directUrl)).ok, "The direct website link responds.");
-  await checkRenderedPreview(page, title);
+  await checkRenderedPreview(page, title, detailUrl);
   await page.goto(galleryUrl);
   const wall = page.getByRole("group", { name: "Galeriewand" });
   const wallPreview = previewLink(wall, title);
@@ -161,7 +171,7 @@ try {
   await stop(preview);
   await waitForServices("DOWN");
   const recoveryTitle = "Orbit Studio Recovery Check";
-  await publish(page, recoveryTitle);
+  const recoveryUrl = await publish(page, recoveryTitle);
   await page.getByRole("link", { name: "Zur Galerie" }).click();
   const recoveryCard = previewLink(page, recoveryTitle);
   await recoveryCard.getByText("Live-Vorschau öffnen", { exact: true }).waitFor();
@@ -170,7 +180,7 @@ try {
 
   preview = start("services/preview/server.mjs");
   await waitForServices("UP");
-  await checkRenderedPreview(page, recoveryTitle);
+  await checkRenderedPreview(page, recoveryTitle, recoveryUrl);
   await page.goto(detailUrl);
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   console.log("Local stack verified: seven services, actual loading, folder upload, detail reload, links, clipboard, rendering, preview outage, monitoring and recovery.");
