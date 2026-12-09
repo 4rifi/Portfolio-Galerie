@@ -51,9 +51,10 @@ function service(name, command, args, { cwd = project, required = true } = {}) {
   });
 }
 
-async function waitForHealth(port, path = "/actuator/health") {
+async function waitForHealth(port, path = "/actuator/health", method = "GET") {
   for (let attempt = 0; attempt < 60 && !stopping; attempt++) {
     const result = await fetch("http://127.0.0.1:" + port + path, {
+      method,
       signal: AbortSignal.timeout(1000),
     }).catch(() => null);
     if (result?.ok) return;
@@ -99,6 +100,7 @@ try {
   await waitForHealth(3211);
   deregisterFrontend = registerService("frontend", 3211);
   await waitForHealth(3210, "/api/portfolios");
+  await waitForHealth(3210, "/api/sites", "OPTIONS");
   await waitForHealth(3210, "/");
   console.log("Gallery: http://localhost:3210/");
   console.log("Monitoring: http://localhost:3215/monitor");

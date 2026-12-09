@@ -15,8 +15,8 @@ const repositoryUrl = "https://github.com/4rifi/Portfolio-Galerie";
 const profileUrl = "https://github.com/4rifi";
 const prompt = "Use large typography and a dark background.";
 
-function get(url) {
-  return fetch(url, { signal: AbortSignal.timeout(1500) });
+function request(url, method = "GET") {
+  return fetch(url, { method, signal: AbortSignal.timeout(1500) });
 }
 
 async function waitFor(description, check) {
@@ -42,7 +42,7 @@ async function stop(child) {
 
 async function waitForServices(previewStatus) {
   await waitFor("the local services with Preview-Service " + previewStatus, async () => {
-    const response = await get(monitorUrl);
+    const response = await request(monitorUrl);
     if (!response.ok) return false;
     const services = await response.json();
     return services.length === 7 && services.every(({ label, status }) =>
@@ -64,18 +64,23 @@ async function publish(page, title) {
   await page.getByLabel("Social-Links", { exact: true }).fill(profileUrl);
   await page.getByLabel("Design-Prompt", { exact: true }).fill(prompt);
   await page.getByRole("button", { name: "Portfolio veröffentlichen", exact: true }).click();
-  await page.waitForURL(/\/galerie\/[a-z0-9-]+$/);
+  try {
+    await page.waitForURL(/\/galerie\/[a-z0-9-]+$/);
+  } catch (error) {
+    const message = await page.locator(".upload-form [role=alert]").allTextContents();
+    throw new Error("The portfolio was not published. " + message.join(" "), { cause: error });
+  }
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   return page.url();
 }
 
 async function checkRenderedPreview(page, title, detailUrl) {
   const slug = new URL(detailUrl).pathname.split("/").at(-1);
-  const portfolio = await get(galleryUrl + "/api/portfolios/" + slug);
+  const portfolio = await request(galleryUrl + "/api/portfolios/" + slug);
   assert.ok(portfolio.ok, "The published portfolio is available through the gateway.");
   const { siteId } = await portfolio.json();
   await waitFor("the rendered preview for " + title, async () => {
-    const response = await get(galleryUrl + "/api/previews/" + siteId + ".png");
+    const response = await request(galleryUrl + "/api/previews/" + siteId + ".png");
     const png = response.ok && response.headers.get("content-type") === "image/png";
     await response.arrayBuffer();
     return png;
@@ -91,7 +96,7 @@ async function checkRenderedPreview(page, title, detailUrl) {
 
 const activePorts = await Promise.all(
   Array.from({ length: 7 }, (_, index) => 3210 + index)
-    .map(async (port) => await get("http://127.0.0.1:" + port + "/actuator/health").then(() => port, () => null)),
+    .map(async (port) => await request("http://127.0.0.1:" + port + "/actuator/health").then(() => port, () => null)),
 );
 assert.ok(activePorts.every((port) => port === null), "Stop running gallery services before starting the isolated check.");
 
@@ -109,7 +114,8 @@ let browser;
 try {
   stack = start("scripts/dev.mjs", "--production", "--without-preview");
   await waitForServices("DOWN");
-  await waitFor("the portfolio API at the gateway", async () => (await get(galleryUrl + "/api/portfolios")).ok);
+  await waitFor("the portfolio API at the gateway", async () => (await request(galleryUrl + "/api/portfolios")).ok);
+  await waitFor("the upload API at the gateway", async () => (await request(galleryUrl + "/api/sites", "OPTIONS")).ok);
   preview = start("services/preview/server.mjs");
   await waitForServices("UP");
 
@@ -132,9 +138,9 @@ try {
     await route.continue();
   });
   try {
-    const request = page.waitForRequest(listUrl);
+    const listRequest = page.waitForRequest(listUrl);
     await page.goto(galleryUrl, { waitUntil: "domcontentloaded" });
-    await request;
+    await listRequest;
     await page.getByText("Getting the gallery ready…", { exact: true }).waitFor();
     await page.getByText("Inspire others. Find inspiration.", { exact: true }).waitFor();
   } finally {
@@ -158,12 +164,13 @@ try {
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), prompt);
   const directUrl = await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href");
   assert.match(directUrl, /^http:\/\/127\.0\.0\.1:3213\/sites\/[a-f0-9-]+\/$/);
-  assert.ok((await get(directUrl)).ok, "The direct website link responds.");
+  assert.ok((await request(directUrl)).ok, "The direct website link responds.");
   await checkRenderedPreview(page, title, detailUrl);
   await page.goto(galleryUrl);
   const wall = page.getByRole("group", { name: "Galeriewand" });
   const wallPreview = previewLink(wall, title);
   const image = wallPreview.locator("img");
+  await page.mouse.move(0, 0);
   assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "grayscale(1)");
   await wallPreview.hover();
   assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "none");
