@@ -14,3 +14,9 @@ export function createDemoPortfolios(basePath: string): Portfolio[] {
     publishedAt: "",
   }));
 }
+
+export function configuredDemoPortfolios() {
+  return process.env.GALLERY_DEMO === "1"
+    ? createDemoPortfolios(process.env.DEMO_BASE_PATH || "")
+    : undefined;
+}

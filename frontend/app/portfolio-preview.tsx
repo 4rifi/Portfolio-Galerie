@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Portfolio } from "./portfolio";
 
@@ -15,10 +16,7 @@ function socialLabel(url: string) {
   return labels[host] ?? host;
 }
 
-export function PortfolioPreview({ portfolio, onBack }: Readonly<{
-  portfolio: Portfolio;
-  onBack: () => void;
-}>) {
+export function PortfolioPreview({ portfolio }: Readonly<{ portfolio: Portfolio }>) {
   const title = useRef<HTMLHeadingElement>(null);
   const [copyStatus, setCopyStatus] = useState("");
 
@@ -38,9 +36,9 @@ export function PortfolioPreview({ portfolio, onBack }: Readonly<{
   return (
     <section className="portfolio-preview" aria-labelledby="preview-title">
       <header className="preview-heading">
-        <button className="preview-back" type="button" onClick={onBack}>
+        <Link className="preview-back" href={"/galerie#portfolio-" + portfolio.slug}>
           <span aria-hidden="true">←</span> Zur Galerie
-        </button>
+        </Link>
         <h1 id="preview-title" ref={title} tabIndex={-1}>{portfolio.title}</h1>
         <a className="button button-secondary" href={portfolio.originalUrl || portfolio.siteUrl} target="_blank" rel="noreferrer">
           Website öffnen <span aria-hidden="true">↗</span>

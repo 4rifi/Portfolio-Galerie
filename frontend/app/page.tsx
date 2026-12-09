@@ -1,10 +1,6 @@
-import { Gallery } from "./gallery";
-import { createDemoPortfolios } from "./demo-portfolios";
+import { configuredDemoPortfolios } from "./demo-portfolios";
+import { Landing } from "./landing";
 
 export default function Home() {
-  const demoPortfolios = process.env.GALLERY_DEMO === "1"
-    ? createDemoPortfolios(process.env.DEMO_BASE_PATH || "")
-    : undefined;
-
-  return <Gallery demoPortfolios={demoPortfolios} />;
+  return <Landing demoPortfolios={configuredDemoPortfolios()} />;
 }

@@ -13,12 +13,27 @@ try {
   });
   const page = await context.newPage();
   await page.goto(url, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Portfolio Internet Gallery" }).waitFor();
+  assert.equal(await page.getByText("Getting the gallery ready…", { exact: true }).count(), 0);
+  assert.equal(await page.getByText("Inspire others. Find inspiration.", { exact: true }).count(), 0);
+  await page.waitForFunction(() => {
+    const previews = [...document.querySelectorAll(".portfolio-wall img")];
+    return previews.length === 3 && previews.every((image) => image.complete && image.naturalWidth > 0);
+  });
+  const wallOrbit = page.getByRole("group", { name: "Galeriewand" })
+    .getByRole("link", { name: "Live-Vorschau von Orbit Studio öffnen" });
+  assert.equal(await wallOrbit.locator("img").evaluate((node) => getComputedStyle(node).filter), "grayscale(1)");
+  await wallOrbit.hover();
+  assert.equal(await wallOrbit.locator("img").evaluate((node) => getComputedStyle(node).filter), "none");
+  await page.getByRole("link", { name: "Galerie öffnen" }).click();
+  await page.waitForURL(new URL("galerie/", url).href);
+
   await page.waitForFunction(() => {
     const previews = [...document.querySelectorAll(".portfolio-grid img")];
     return previews.length === 3 && previews.every((image) => image.complete && image.naturalWidth > 0);
   });
 
-  const orbit = page.getByRole("button", { name: "Live-Vorschau von Orbit Studio öffnen" });
+  const orbit = page.getByRole("link", { name: "Live-Vorschau von Orbit Studio öffnen" });
   const image = orbit.locator("img");
   assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "grayscale(1)");
   await orbit.hover();
@@ -30,17 +45,19 @@ try {
   await searchToggle.click();
   await search.fill("Signal");
   await orbit.waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "Live-Vorschau von Signal Works öffnen" }).waitFor();
+  await page.getByRole("link", { name: "Live-Vorschau von Signal Works öffnen" }).waitFor();
   await search.fill("");
 
   await page.getByRole("button", { name: "Minimalistisch", exact: true }).click();
   await orbit.waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "Live-Vorschau von Form und Fläche öffnen" }).waitFor();
+  await page.getByRole("link", { name: "Live-Vorschau von Form und Fläche öffnen" }).waitFor();
   await page.getByRole("button", { name: "Alle", exact: true }).click();
   await searchToggle.click();
   await search.waitFor({ state: "hidden" });
 
   await orbit.click();
+  await page.waitForURL(new URL("galerie/orbit/", url).href);
+  await page.reload();
   await page.getByRole("heading", { name: "Orbit Studio", level: 1 }).waitFor();
   assert.equal(await page.getByRole("navigation", { name: "Portfolio-Auswahl" }).count(), 0);
   const orbitFrame = 'iframe[title="Interaktive Vorschau von Orbit Studio"]';
@@ -53,10 +70,10 @@ try {
   const directUrl = await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href");
   assert.equal(new URL(directUrl, url).href, new URL("demo/sites/orbit/", url).href);
 
-  const back = page.getByRole("button", { name: "Zur Galerie" });
+  const back = page.getByRole("link", { name: "Zur Galerie" });
   await back.click();
   await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Live-Vorschau von Orbit Studio öffnen");
-  await page.getByRole("button", { name: "Live-Vorschau von Signal Works öffnen" }).click();
+  await page.getByRole("link", { name: "Live-Vorschau von Signal Works öffnen" }).click();
   const signal = page.frameLocator('iframe[title="Interaktive Vorschau von Signal Works"]');
   const flip = signal.getByRole("button", { name: "Reverse the colours", exact: true });
   await flip.click();
@@ -68,7 +85,14 @@ try {
   await orbit.waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
-  console.log("Demo verified: three screenshots, color on hover, collapsible search and filters, full-width preview, iframe navigation, gallery return, clipboard, direct link, and mobile layout.");
+  await page.getByRole("link", { name: "Website hochladen" }).click();
+  await page.waitForURL(new URL("hochladen/", url).href);
+  await page.getByRole("link", { name: "Vollversion lokal starten" }).waitFor();
+  await page.getByRole("link", { name: "Portfolio-Galerie" }).click();
+  await page.getByRole("heading", { name: "Portfolio Internet Gallery" }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+
+  console.log("Demo verified: landing wall, hover, gallery filters, reloadable detail links, iframe navigation, clipboard, upload entry point, and mobile layout.");
 } finally {
   await browser.close();
 }
