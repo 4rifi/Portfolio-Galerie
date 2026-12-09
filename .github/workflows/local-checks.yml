@@ -1,0 +1,52 @@
+name: Verify local portfolio gallery
+
+on:
+  push:
+    paths:
+      - '.github/workflows/local-checks.yml'
+      - 'examples/**'
+      - 'frontend/**'
+      - 'services/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - 'pom.xml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm run build
+      - run: mvn -B test
+      - run: npx playwright install --with-deps chromium
+      - name: Verify upload and recovery with all local services
+        run: npm run check:local
+      - name: Verify the static example gallery
+        env:
+          DEMO_BASE_PATH: /Portfolio-Galerie
+        run: |
+          npm run build:demo
+          test_root="$RUNNER_TEMP/portfolio-demo"
+          mkdir -p "$test_root"
+          ln -s "$PWD/frontend/out" "$test_root$DEMO_BASE_PATH"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$test_root" &
+          preview_server=$!
+          trap 'kill "$preview_server"' EXIT
+          export DEMO_URL="http://127.0.0.1:4173$DEMO_BASE_PATH/"
+          curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 1 --output /dev/null "$DEMO_URL"
+          node scripts/check-demo.mjs

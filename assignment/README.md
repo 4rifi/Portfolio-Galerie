@@ -56,4 +56,4 @@ flowchart LR
     Monitor[Monitoring] -.->|Health-Checks| Platform
 ```
 
-Die Startseite zeigt grosse Vorschaubilder in einem eckigen Raster. In der Detailansicht nutzt die Website die verfügbare Breite und ist in ihren Originalfarben bedienbar. Projektlinks und Design-Prompt stehen unter der Website. [Skizze der Startseite](../docs/design/a-kartenraster.png) · [Aktuelle Mini-Demo](https://4rifi.github.io/Portfolio-Galerie/)
+Die Startseite zeigt gerahmte Vorschaubilder an einer Galeriewand. Die Galerie bietet das eckige Raster und einen eigenen Link für jedes Portfolio. In der Detailansicht nutzt die Website die verfügbare Breite und ist in ihren Originalfarben bedienbar. Projektlinks und Design-Prompt stehen unter der Website. [Entwürfe zur Seitenstruktur](../docs/design/seitenstruktur/README.md)

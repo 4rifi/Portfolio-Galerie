@@ -1,6 +1,6 @@
 # Portfolio-Galerie
 
-Eine Galerie für Portfolio-Websites. Wähle den Ordner deines statischen Website-Exports, ergänze deine Links und veröffentliche ihn. Auf der Startseite erscheint ein gerendertes Vorschaubild. Ein Klick öffnet die hochgeladene Website als interaktive Vorschau mit Socials, Repo und optionalem Design-Prompt.
+Eine Galerie für Portfolio-Websites. Wähle den Ordner deines statischen Website-Exports, ergänze deine Links und veröffentliche ihn. Gerenderte Vorschauen erscheinen an der Galeriewand und im Raster. Ein Klick öffnet die hochgeladene Website als interaktive Vorschau mit Socials, Repo und optionalem Design-Prompt.
 
 Die Projektdefinition für Modul 321 enthält den Fun-Faktor, die Gruppenmitglieder, die sieben Dienste und die Skizze. [Abgabe im Ordner `assignment`](assignment/README.md)
 
@@ -12,9 +12,14 @@ Eigene Website-Ordner können in der [lokalen Vollversion](#lokal-starten) verö
 
 ## Designentwürfe
 
-Eine kleine Begrüssungsseite und eigene Ansichten für Galerie, Portfolio und Upload sind als nächste Version skizziert. [Entwürfe zur Seitenstruktur](docs/design/seitenstruktur/README.md)
+Die Startseite zeigt ein Intro während die Portfoliodaten laden. Danach hängen bis zu drei Vorschaubilder an der Galeriewand. Beim Hover oder Tastaturfokus wechselt das Bild von Grau zu seinen Originalfarben. [Entwürfe zur Seitenstruktur](docs/design/seitenstruktur/README.md)
 
-Auf der Startseite stehen grosse Vorschaubilder direkt unter der Kopfzeile. Suche und Tag-Filter lassen sich dort öffnen. Beim Hover oder Tastaturfokus wechselt die Karte von Grau zu ihren Originalfarben. Die Live-Vorschau nutzt die verfügbare Breite und zeigt die Website in Originalfarben. Projektlinks und Design-Prompt stehen darunter.
+| Seite | Inhalt |
+| --- | --- |
+| `/` | Startseite mit Galeriewand und den zwei Einstiegen |
+| `/galerie` | Raster mit Suche und Tag-Filtern |
+| `/galerie/[slug]` | Teilbare Portfolio-URL mit interaktiver Website, Direktlink und Projektlinks |
+| `/hochladen` | Ordner auswählen und Portfolio veröffentlichen |
 
 - [A · Kartenraster](docs/design/a-kartenraster.png)
 - [B · Editorial](docs/design/b-editorial.png)
@@ -31,7 +36,7 @@ npx playwright install chromium
 npm run dev
 ```
 
-Die Galerie ist unter [localhost:3210](http://localhost:3210/) erreichbar. `npm run seed` lädt drei mitgelieferte Beispiel-Websites über das Gateway hoch. Das Beispiel **Orbit Studio** enthält eine Projekt-Unterseite und einen kopierbaren Design-Prompt. **Signal Works** hat einen Button, der die Farbreihenfolge wechselt.
+Die Startseite ist unter [localhost:3210](http://localhost:3210/) erreichbar. `npm run seed` lädt in einem zweiten Terminal drei mitgelieferte Beispiel-Websites über das Gateway hoch. Das Beispiel **Orbit Studio** enthält eine Projekt-Unterseite und einen kopierbaren Design-Prompt. **Signal Works** hat einen Button, der die Farbreihenfolge wechselt.
 
 Die Website-Dateien, Portfolio-Einträge und Vorschaubilder werden in `.data/` gespeichert. `GALLERY_DATA_DIR` kann auf ein anderes lokales Verzeichnis zeigen. `MAVEN_BIN` kann auf eine vorhandene Maven-Binary zeigen, falls `mvn` nicht auf dem Pfad liegt.
 
@@ -93,7 +98,7 @@ npm run lint
 npm run build
 ```
 
-Der lokale Check hat Typecheck, Lint, den Frontend-Build und vier Maven-Tests bestanden. Der Test mit MockMvc lädt ein ZIP über den HTTP-Controller hoch und prüft den Abruf der Startseite, einer Projekt-Unterseite und des Stylesheets. Für den Ordnertransfer wurde geprüft, dass der Website-Service die erzeugten Upload-Daten samt Unterseite und Stylesheet korrekt speichert. Die statische Mini-Demo wird im GitHub-Pages-Workflow im Browser geprüft. Der Ende-zu-Ende-Test über das Gateway und der Ausfalltest stehen noch aus.
+Mit `npm run check:local` startet ein Browser-Test den Stack in einem temporären Datenordner. Der Test prüft den Ladezustand, einen echten Ordner-Upload, die Portfolio-URL nach dem Neuladen und das gerenderte Vorschaubild. Er stoppt den Preview-Service und prüft den Platzhalter, die weiterhin bedienbare Website sowie den Ausfall und die Erholung im Monitoring. Der Test braucht freie Ports von 3210 bis 3216.
 
 Für den Ende-zu-Ende-Test eignet sich der Ordner `examples/orbit`. Prüft die frisch gerenderte Karte, die Navigation zur Unterseite im Iframe, die hinterlegten Social- und Repo-Links, **Prompt kopieren** und den Direktlink. Beim Direktlink sind die Fälle mit Original-URL und mit gehosteter URL vorgesehen.
 

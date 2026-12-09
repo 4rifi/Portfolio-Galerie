@@ -9,6 +9,7 @@
     "dev:preview": "node services/preview/server.mjs",
     "build": "npm run build --workspace frontend",
     "build:demo": "node scripts/build-demo.mjs",
+    "check:local": "node scripts/check-local.mjs",
     "typecheck": "npm run typecheck --workspace frontend",
     "lint": "npm run lint --workspace frontend",
     "seed": "node scripts/seed.mjs"
