@@ -12,6 +12,8 @@ Eigene Website-Ordner können in der [lokalen Vollversion](#lokal-starten) verö
 
 ## Designentwürfe
 
+Eine kleine Begrüssungsseite und eigene Ansichten für Galerie, Portfolio und Upload sind als nächste Version skizziert. [Entwürfe zur Seitenstruktur](docs/design/seitenstruktur/README.md)
+
 Auf der Startseite stehen grosse Vorschaubilder direkt unter der Kopfzeile. Suche und Tag-Filter lassen sich dort öffnen. Beim Hover oder Tastaturfokus wechselt die Karte von Grau zu ihren Originalfarben. Die Live-Vorschau nutzt die verfügbare Breite und zeigt die Website in Originalfarben. Projektlinks und Design-Prompt stehen darunter.
 
 - [A · Kartenraster](docs/design/a-kartenraster.png)
