@@ -14,6 +14,12 @@ Die dünne Ladeleiste begleitet den Einstieg. Wenn der Mauszeiger über ihr steh
 
 ![Dieselbe Startseite mit orange gefärbter Ladeleiste unter dem Mauszeiger](02-startseite-hover.png)
 
+## Startseite mit Galeriewand
+
+Der grosse Rahmen zeigt eine helle Galeriewand mit gerahmten Vorschauen veröffentlichter Nutzer-Websites. Beim Hover erscheint das gewählte Portfolio in seinen Originalfarben. Ein Klick führt zur interaktiven Vorschau. Die drei Demo-Websites dienen hier als Beispielmotive.
+
+![Startseite mit gerahmter Galeriewand. Orbit Studio erscheint beim Hover in Grün, die zwei übrigen Websites in Graustufen.](06-startseite-galeriewand.png)
+
 ## Galerie
 
 `/galerie` gibt den gerenderten Websites ein grosses Raster. Die Karte unter dem Mauszeiger zeigt ihre Originalfarben. Suche und Filter sind über **Suche** erreichbar.
@@ -73,6 +79,22 @@ Page: full-width detail view of Orbit Studio in an interactive embedded live web
 Use case: ui-mockup. High-fidelity product design mockup of a real desktop webpage for an independent project named Portfolio-Galerie. Wide 16:9 full-bleed browser viewport from edge to edge, straight-on as a screenshot. Follow a precise Swiss editorial design system: pure white #ffffff, near-black #232323, cool gray #f3f3f3, light gray 1px hairlines, hard square corners on all gallery UI, no rounded containers, no shadows, no gradients in app chrome. Bold tight modern grotesk typography similar to existing system sans. A restrained 64px high top row and 32px horizontal page gutters. Build a polished layout with careful proportions, consistent baseline and clean whitespace. It must read as a possible screenshot of an actual website. No made-up feature badges, no external device or browser frame, no sample-board title outside the design, no watermark. Use only the specified readable interface copy.
 
 Page: dedicated upload form, same app. Top wordmark “Portfolio-Galerie” at left and compact text link “Zur Galerie ↗” on the right. White page divided by a thin gray rule; put a centered app content column about 760px wide, all fields and labels left-aligned within it. Strong heading at top “Website hochladen”. Below heading is a wide, calmly shaded #f3f3f3 rectangular folder selector with thin square border, a simple small grayscaled outline folder icon, bold “Ordner auswählen”, and a meaningful short line “Ordner mit index.html und Website-Dateien”. Then a tidy compact deliberate form, exactly: full-width empty field “Titel”, full-width textarea “Beschreibung”, a two-column row of inputs labelled “Original-URL” and “Repository”, full-width input “Socials”, full-width multiline field “Design-Prompt”. Draw thin gray borders and sparse clear typographic labels. The bottom edge includes one black solid square “Veröffentlichen” button aligned to the right, a small amount of margin beneath. No decoration, logos, bright colors, placeholder paragraphs or demo preview. Keep vertical spacing disciplined so all elements fit in the 16:9 viewport.
+```
+
+### Startseite mit Galeriewand
+
+```text
+Use case: ui-mockup and style-preserving edit. Image 1 is the existing landing page and the exact layout to edit. Images 2, 3 and 4 are the contents of three actual example web pages from this same project: Orbit Studio, Form und Fläche and Signal Works, respectively.
+
+Make one polished 16:9 desktop mockup of the same landing page. Preserve the image 1 crop, the top-left wordmark and its dividing line, the exact left-column text and two square buttons, their alignment and size, the white background, and the small neutral gray loading bar below. Edit only the right-hand sample viewport, including its old caption row.
+
+Replace that single sample card with a single large, slim matte-black physical picture frame in the same rectangular footprint. Looking inside this outer frame, you see a real, pale neutral-white contemporary gallery wall, with a little architectural depth from gentle photographic shadows and a subtle inside bevel. On the wall are three distinct individually framed landscape artworks. The artworks are recognizable miniature WEBSITE SCREENSHOTS from the references, with their actual site typography and hero artwork inside each frame. Hang the largest Orbit Studio work on the left at eye height. Hang two slightly smaller works, Form und Fläche above Signal Works, on the right, with well judged spacing. Show enough of the bare white wall and slight cast shadows below the frames to clearly read as actual framed exhibits in a small gallery, not a flat web grid. Front-facing camera, clean eye-level composition, geometric square-edged frames, minimal wall only, no furniture and no people. Each site should be legible enough to recognize as a web page.
+
+Show a tiny real desktop cursor hovering the Orbit Studio artwork, with Orbit in its original dark pine green and lime colors. Present the other two site artworks in proper neutral grayscale. All gallery architecture and every part of the outside web interface remain in strict shades of white, gray and black. The empty neutral loading bar remains visible at the same position and width, and no new external caption, decoration, perspective effect on the main UI, watermark, or labels are added. The final image is a review-ready screenshot of the full landing page, with the framed gallery wall occupying the right pane.
+```
+
+```text
+Use case: precise-object-edit. Keep the supplied landing-page mockup. Change ONLY the contents of the two smaller pictures hung on the FAR RIGHT of the framed gallery wall. Transform those two entire website pictures into completely desaturated grayscale: replace the beige and orange-red of the top-right “Shape and space.” site with exactly neutral shades of gray, and replace the purple background and every colorful swatch in the bottom-right “Send a signal.” site with exactly neutral shades of gray. Preserve those websites, their composition, language and copies and their physical framing. Keep the large left Orbit Studio picture in its EXISTING full green and lime color, with the existing mouse pointer showing it is the one under hover. The left-hand website UI, the text, the buttons, the photo frame, light gallery wall, shadows, gray progress bar, and the 16:9 layout stay exactly as in the input. Please retain precise legibility. This is strictly a local color edit of the two small right artworks, with no resizing, repositioning, or crop.
 ```
 
 </details>
