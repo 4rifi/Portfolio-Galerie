@@ -12,7 +12,22 @@ try {
     permissions: ["clipboard-read", "clipboard-write"],
   });
   const page = await context.newPage();
-  await page.goto(url, { waitUntil: "networkidle" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  const welcome = page.locator(".gallery-intro");
+  await welcome.waitFor({ state: "visible" });
+  assert.equal(await welcome.locator("h1").evaluate((node) => getComputedStyle(node).animationName), "welcome-title");
+  await welcome.waitFor({ state: "hidden" });
+  const enter = page.getByRole("link", { name: "Galerie öffnen" });
+  await enter.hover();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".landing-actions a")).translate === "0px -2px");
+  await page.mouse.down();
+  assert.equal(await enter.evaluate((node) => getComputedStyle(node).translate), "0px 1px");
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  assert.equal(await welcome.isVisible(), false);
   await page.getByRole("heading", { name: "Portfolio Internet Gallery" }).waitFor();
   assert.equal(await page.getByText("Getting the gallery ready…", { exact: true }).count(), 0);
   assert.equal(await page.getByText("Inspire others. Find inspiration.", { exact: true }).count(), 0);

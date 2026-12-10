@@ -5,17 +5,21 @@ import { portfolioPath, type Portfolio } from "./portfolio";
 import { PortfolioThumbnail } from "./portfolio-thumbnail";
 import { usePortfolioData } from "./use-portfolio-data";
 
-function LoadingGallery() {
+function WelcomeGallery({ loading }: Readonly<{ loading: boolean }>) {
   return (
-    <main className="shell gallery-intro" lang="en">
+    <div className="gallery-intro" data-loading={loading} aria-hidden={!loading} lang="en">
       <div>
         <p className="intro-welcome">Welcome to the</p>
         <h1>Portfolio Internet Gallery</h1>
-        <p className="intro-subtitle">Inspire others. Find inspiration.</p>
-        <p className="intro-status" role="status">Getting the gallery ready…</p>
+        {loading && (
+          <>
+            <p className="intro-subtitle">Inspire others. Find inspiration.</p>
+            <p className="intro-status" role="status">Getting the gallery ready…</p>
+          </>
+        )}
         <div className="intro-track" aria-hidden="true" />
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -38,12 +42,13 @@ function GalleryWall({ portfolios }: Readonly<{ portfolios: Portfolio[] }>) {
 
 export function Landing({ demoPortfolios }: Readonly<{ demoPortfolios?: Portfolio[] }>) {
   const { result, retry } = usePortfolioData("/api/portfolios", demoPortfolios);
-  if (result.status === "loading") return <LoadingGallery />;
-
+  const welcome = <WelcomeGallery loading={result.status === "loading"} />;
+  if (result.status === "loading") return <>{welcome}</>;
   const featured = result.status === "ready" ? result.data.slice(0, 3) : [];
 
   return (
     <>
+      {welcome}
       <header className="site-header">
         <div className="shell header-inner">
           <Link className="wordmark" href="/">Portfolio-Galerie</Link>

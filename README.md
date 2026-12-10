@@ -12,7 +12,7 @@ Eigene Website-Ordner können in der [lokalen Vollversion](#lokal-starten) verö
 
 ## Designentwürfe
 
-Die Startseite zeigt ein Intro während die Portfoliodaten laden. Danach hängen bis zu drei Vorschaubilder an der Galeriewand. Beim Hover oder Tastaturfokus wechselt das Bild von Grau zu seinen Originalfarben. [Entwürfe zur Seitenstruktur](docs/design/seitenstruktur/README.md)
+Beim Öffnen der Startseite erscheinen der Willkommensgruss, der Titel und eine schmale Linie. Die kleinen Ladetexte sind sichtbar, solange die Galerie Daten abruft. Danach hängen bis zu drei Vorschaubilder an der Galeriewand. Beim Hover oder Tastaturfokus wechselt das Bild von Grau zu seinen Originalfarben. [Entwürfe zur Seitenstruktur](docs/design/seitenstruktur/README.md)
 
 | Seite | Inhalt |
 | --- | --- |
