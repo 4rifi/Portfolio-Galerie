@@ -328,7 +328,7 @@ textarea { resize: vertical; }
 .preview-actions { margin-top: 20px; }
 .preview-actions a { overflow-wrap: anywhere; }
 .portfolio-preview { padding-bottom: 30px; }
-.copy-status { margin-top: 14px; font-size: 14px; }
+.copy-status { margin-top: 14px; font-size: 14px; overflow-wrap: anywhere; }
 .preview-info { display: grid; gap: 18px; margin-block: 28px 32px; max-width: 850px; overflow-wrap: anywhere; }
 .preview-info > p { white-space: pre-wrap; font-size: 18px; line-height: 1.6; }
 .tags li { padding: 6px 10px; background: var(--surface); font-size: 13px; }

@@ -139,6 +139,9 @@ async function checkUrlSubmission(page, localSiteId) {
   await page.getByRole("link", { name: /erlaubt keine Einbettung/ }).waitFor();
   assert.equal(await page.locator("iframe").count(), 0);
   assert.equal(await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href"), site.siteUrl);
+  await page.getByRole("button", { name: "Galerielink kopieren" }).click();
+  await page.getByText("Galerielink kopiert.", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), page.url());
 
   policy = "live";
   await page.reload();

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Copy, Globe, Image as Picture, Monitor, Smartphone } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Copy, Globe, Image as Picture, Link2, Monitor, Smartphone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -45,12 +45,13 @@ export function PortfolioPreview({ portfolio }: Readonly<{ portfolio: Portfolio 
     return () => controller.abort();
   }, [portfolio]);
 
-  async function copyPrompt() {
+  async function copy(kind: "link" | "prompt") {
+    const value = kind === "prompt" ? portfolio.prompt : window.location.origin + window.location.pathname;
     try {
-      await navigator.clipboard.writeText(portfolio.prompt);
-      setCopyStatus("Prompt kopiert.");
+      await navigator.clipboard.writeText(value);
+      setCopyStatus(kind === "prompt" ? "Prompt kopiert." : "Galerielink kopiert.");
     } catch {
-      setCopyStatus("Markiere den Prompt, um ihn zu kopieren.");
+      setCopyStatus(kind === "prompt" ? "Markiere den Prompt, um ihn zu kopieren." : value);
     }
   }
 
@@ -103,25 +104,26 @@ export function PortfolioPreview({ portfolio }: Readonly<{ portfolio: Portfolio 
           </a>
         )}
       </div>
-      {(portfolio.repositoryUrl || portfolio.socialLinks.length > 0 || portfolio.prompt) && (
-        <ul className="preview-actions" aria-label="Projektlinks und Design-Prompt">
-          {portfolio.repositoryUrl && (
-            <li><a className="button button-secondary" href={portfolio.repositoryUrl} target="_blank" rel="noreferrer">
-              Repository <ArrowUpRight size={15} />
-            </a></li>
-          )}
-          {portfolio.socialLinks.map((url) => (
-            <li key={url}><a className="button button-secondary" href={url} target="_blank" rel="noreferrer">
-              {socialLabel(url)} <ArrowUpRight size={15} />
-            </a></li>
-          ))}
-          {portfolio.prompt && (
-            <li><button className="button button-secondary" type="button" onClick={() => void copyPrompt()}>
-              <Copy size={15} /> Prompt kopieren
-            </button></li>
-          )}
-        </ul>
-      )}
+      <ul className="preview-actions" aria-label="Projektlinks und Design-Prompt">
+        <li><button className="button button-secondary" type="button" onClick={() => void copy("link")}>
+          <Link2 size={16} /> Galerielink kopieren
+        </button></li>
+        {portfolio.repositoryUrl && (
+          <li><a className="button button-secondary" href={portfolio.repositoryUrl} target="_blank" rel="noreferrer">
+            Repository <ArrowUpRight size={15} />
+          </a></li>
+        )}
+        {portfolio.socialLinks.map((url) => (
+          <li key={url}><a className="button button-secondary" href={url} target="_blank" rel="noreferrer">
+            {socialLabel(url)} <ArrowUpRight size={15} />
+          </a></li>
+        ))}
+        {portfolio.prompt && (
+          <li><button className="button button-secondary" type="button" onClick={() => void copy("prompt")}>
+            <Copy size={15} /> Prompt kopieren
+          </button></li>
+        )}
+      </ul>
       {copyStatus && <p className="copy-status" role="status">{copyStatus}</p>}
       {(portfolio.description || portfolio.tags.length > 0 || portfolio.prompt) && (
         <div className="preview-info">

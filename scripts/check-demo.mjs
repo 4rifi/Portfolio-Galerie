@@ -107,6 +107,9 @@ try {
   await page.getByText("Prompt kopiert.", { exact: true }).waitFor();
   const directUrl = await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href");
   assert.equal(new URL(directUrl, url).href, new URL("demo/sites/orbit/", url).href);
+  await page.getByRole("button", { name: "Galerielink kopieren" }).click();
+  await page.getByText("Galerielink kopiert.").waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), new URL("galerie/orbit/", url).href);
 
   const back = page.getByRole("link", { name: "Zur Galerie" });
   await back.click();
