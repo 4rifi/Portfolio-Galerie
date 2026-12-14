@@ -16,5 +16,6 @@ record Portfolio(
     String originalUrl,
     String prompt,
     URI siteUrl,
-    Instant publishedAt
+    Instant publishedAt,
+    boolean linked
 ) {}

@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,10 +25,12 @@ import java.util.UUID;
 @RestController
 class WebsiteController {
     private final ArchiveStore archives;
+    private final WebsiteLinks links;
     private final URI origin;
 
-    WebsiteController(ArchiveStore archives, @Value("${gallery.website-origin}") URI origin) {
+    WebsiteController(ArchiveStore archives, WebsiteLinks links, @Value("${gallery.website-origin}") URI origin) {
         this.archives = archives;
+        this.links = links;
         this.origin = origin;
     }
 
@@ -37,8 +40,17 @@ class WebsiteController {
         return ResponseEntity.created(URI.create("/api/sites/" + id)).body(describe(id));
     }
 
+    @PostMapping(path = "/api/sites", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Site> link(@RequestBody WebsiteLink input) throws IOException {
+        URI url = WebsiteLinks.parse(input.url());
+        UUID id = links.save(url);
+        return ResponseEntity.created(URI.create("/api/sites/" + id)).body(new Site(id, url, true));
+    }
+
     @GetMapping("/api/sites/{id}")
-    Site get(@PathVariable UUID id) {
+    Site get(@PathVariable UUID id) throws IOException {
+        var url = links.find(id);
+        if (url.isPresent()) return new Site(id, url.get(), true);
         archives.site(id);
         return describe(id);
     }
@@ -91,7 +103,7 @@ class WebsiteController {
     }
 
     private Site describe(UUID id) {
-        return new Site(id, origin.resolve("/sites/" + id + "/"));
+        return new Site(id, origin.resolve("/sites/" + id + "/"), false);
     }
 
     private MediaType contentType(Path path) {
@@ -106,5 +118,6 @@ class WebsiteController {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found.");
     }
 
-    record Site(UUID siteId, URI siteUrl) {}
+    record WebsiteLink(String url) {}
+    record Site(UUID siteId, URI siteUrl, boolean linked) {}
 }

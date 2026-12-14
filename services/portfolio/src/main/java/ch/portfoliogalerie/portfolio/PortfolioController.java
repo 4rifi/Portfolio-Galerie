@@ -55,7 +55,7 @@ class PortfolioController {
     ResponseEntity<Portfolio> publish(@RequestBody PortfolioDraft draft) throws IOException {
         PortfolioDraft validated = draft.validate();
         Site site = loadSite(validated.siteId());
-        Portfolio portfolio = store.publish(validated, site.siteUrl());
+        Portfolio portfolio = store.publish(validated, site.siteUrl(), site.linked());
         return ResponseEntity.created(URI.create("/api/portfolios/" + portfolio.slug())).body(portfolio);
     }
 
@@ -79,5 +79,5 @@ class PortfolioController {
         throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "The website service is unavailable.");
     }
 
-    private record Site(UUID siteId, URI siteUrl) {}
+    private record Site(UUID siteId, URI siteUrl, boolean linked) {}
 }

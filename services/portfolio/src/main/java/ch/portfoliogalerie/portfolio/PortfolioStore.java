@@ -26,7 +26,7 @@ class PortfolioStore {
         directory = Files.createDirectories(Path.of(root).toAbsolutePath().normalize());
     }
 
-    synchronized Portfolio publish(PortfolioDraft draft, URI website) throws IOException {
+    synchronized Portfolio publish(PortfolioDraft draft, URI website, boolean linked) throws IOException {
         Path path = directory.resolve(draft.siteId() + ".json");
         if (Files.isRegularFile(path)) {
             return json.readValue(path.toFile(), Portfolio.class);
@@ -40,8 +40,8 @@ class PortfolioStore {
         }
         var entry = new Portfolio(
             prefix + "-" + draft.siteId(), draft.siteId(), draft.title(), draft.description(),
-            draft.tags(), draft.socialLinks(), draft.repositoryUrl(), draft.originalUrl(),
-            draft.prompt(), website, Instant.now()
+            draft.tags(), draft.socialLinks(), draft.repositoryUrl(), linked ? website.toASCIIString() : draft.originalUrl(),
+            draft.prompt(), website, Instant.now(), linked
         );
 
         Path temporary = Files.createTempFile(directory, ".portfolio-", ".tmp");
