@@ -17,5 +17,10 @@ record Portfolio(
     String prompt,
     URI siteUrl,
     Instant publishedAt,
-    boolean linked
-) {}
+    Boolean linked
+) {
+    Portfolio {
+        // Records saved before URL submissions only contain folder uploads.
+        linked = Boolean.TRUE.equals(linked);
+    }
+}
