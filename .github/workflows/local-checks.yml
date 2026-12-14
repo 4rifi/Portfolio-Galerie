@@ -33,6 +33,7 @@ jobs:
       - run: npm ci
       - run: npm run lint && npm run typecheck
       - run: mvn -B test
+      - run: node --test services/preview/*.test.mjs
       - id: chromium
         run: npx playwright install --with-deps chromium
       - name: Verify upload and recovery with all local services
