@@ -164,7 +164,7 @@ const activePorts = await Promise.all(
 assert.ok(activePorts.every((port) => port === null), "Stop running gallery services before starting the isolated check.");
 
 const data = await mkdtemp(join(tmpdir(), "portfolio-gallery-check-"));
-const environment = { ...process.env, GALLERY_DATA_DIR: data };
+const environment = { ...process.env, GALLERY_PORT: "3210", GALLERY_DATA_DIR: data };
 const start = (script, ...args) => spawn(process.execPath, [script, ...args], {
   cwd: root,
   env: environment,
@@ -254,6 +254,17 @@ try {
   await page.goto(detailUrl);
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   await checkUrlSubmission(page, recoverySite);
+  await page.goto(galleryUrl + "/studio/index.html");
+  await page.getByRole("button", { name: "Behalten" }).click();
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.getByLabel("Deine Notiz").fill("Test the hover effect.");
+  await page.reload();
+  await page.getByRole("button", { name: "Behalten", pressed: true }).waitFor();
+  await page.getByRole("button", { name: "Feedback kopieren" }).click();
+  await page.getByText(/Feedback kopiert/).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    "Portfolio-Galerie · Feedback\n01 Galeriewand · Behalten\n02 Farbe beim Hover · Test the hover effect.");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   console.log("Local stack verified: seven services, URL and folder submissions, embed states, detail reload, links, clipboard, rendering, preview outage, monitoring and recovery.");
 } finally {
   await browser?.close();

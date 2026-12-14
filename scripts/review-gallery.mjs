@@ -8,7 +8,35 @@ const output = resolve(import.meta.dirname, "../frontend/public/studio/images");
 const desktop = { width: 1440, height: 900 };
 const mobile = { width: 390, height: 844 };
 
-export async function captureReview(origin) {
+async function verifyLink(page, origin, url) {
+  await page.goto(origin + "/hochladen");
+  await page.getByLabel("Website-URL").fill(url);
+  await page.getByRole("button", { name: "Vorschau laden" }).click();
+  await page.getByText("Bereit", { exact: true }).waitFor({ timeout: 25_000 });
+  const preview = page.locator(".draft-frame img");
+  assert.deepEqual(await preview.evaluate(async (image) => {
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }), [1280, 800]);
+  const title = await page.locator(".draft-caption strong").textContent();
+  await page.getByRole("button", { name: "Portfolio veröffentlichen" }).click();
+  await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
+  const direct = page.getByRole("link", { name: "Website öffnen" });
+  assert.equal(await direct.getAttribute("href"), new URL(url).href);
+  await page.reload();
+  await page.locator("iframe, .linked-picture").waitFor();
+  if (await page.locator("iframe").count()) {
+    await page.frameLocator("iframe").locator("body").waitFor({ timeout: 20_000 });
+    await page.getByRole("button", { name: "Vorschaubild anzeigen" }).click();
+    await page.locator(".linked-picture img").waitFor();
+    console.log("Verified linked website: form, live frame and picture after reload.");
+  } else {
+    assert.equal(await page.locator(".linked-picture").getAttribute("href"), new URL(url).href);
+    console.log("Verified linked website: form, restricted frame and direct link after reload.");
+  }
+}
+
+export async function captureReview(origin, checkUrl) {
   const entries = await (await fetch(origin + "/api/portfolios")).json();
   assert.deepEqual(entries.map((item) => item.title).sort(), examples.map((item) => item.title).sort());
   for (const entry of entries) {
@@ -72,6 +100,18 @@ export async function captureReview(origin) {
     await page.goto(origin + "/hochladen");
     await page.getByLabel("Website-URL").waitFor();
     await shot("11-mobil-url", true);
+    await page.goto(origin + "/studio/index.html");
+    await page.getByRole("heading", { name: "Galeriewand" }).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.setViewportSize(desktop);
+    await page.getByRole("button", { name: "Weiter" }).click();
+    await page.mouse.move(0, 0);
+    await page.locator("#image").evaluate((image) => image.decode());
+    const docs = resolve(import.meta.dirname, "../docs/design/studio");
+    await mkdir(docs, { recursive: true });
+    await page.screenshot({ path: resolve(docs, "feedback.jpg"), type: "jpeg", quality: 90 });
+    // External checks are opt-in. Only the bundled examples are captured for publication.
+    if (checkUrl) await verifyLink(page, origin, checkUrl);
   } finally {
     await browser.close();
   }

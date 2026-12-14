@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entwürfe bewerten · Portfolio-Galerie</title>
+  <link rel="stylesheet" href="./review.css">
+  <script defer src="./review.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../" class="home">← Portfolio-Galerie</a>
+    <span id="count" aria-live="polite"></span>
+    <button type="button" class="primary" id="copy">Feedback kopieren</button>
+  </header>
+  <main>
+    <div class="viewer">
+      <a id="full" target="_blank" rel="noreferrer" aria-label="Bild in Originalgrösse öffnen">
+        <img id="image" alt="">
+      </a>
+      <nav aria-label="Entwürfe durchblättern">
+        <button id="back" type="button" aria-label="Zurück">←</button>
+        <select id="picker" aria-label="Entwurf wählen"></select>
+        <button id="next" type="button" aria-label="Weiter">→</button>
+      </nav>
+    </div>
+    <section class="feedback" aria-label="Feedback">
+      <div aria-live="polite">
+        <p class="index" id="position"></p>
+        <h1 id="title"></h1>
+        <p id="idea"></p>
+      </div>
+      <div id="votes" role="group" aria-label="Wie gefällt dir die Idee?">
+        <button type="button" aria-pressed="false">Behalten</button>
+        <button type="button" aria-pressed="false">Ändern</button>
+        <button type="button" aria-pressed="false">Weglassen</button>
+      </div>
+      <label for="note">Deine Notiz</label>
+      <textarea id="note" rows="5" maxlength="2000" placeholder="Was gefällt dir? Was würdest du ändern?"></textarea>
+      <p id="storage">Bleibt in diesem Browser. Du entscheidest, wann du das Feedback teilst.</p>
+      <p id="message" role="status"></p>
+      <textarea id="result" hidden readonly aria-label="Feedback zum Kopieren" rows="6"></textarea>
+    </section>
+  </main>
+</body>
+</html>

@@ -25,6 +25,7 @@ const environment = {
 };
 const children = new Set();
 let stopping = false;
+let discovery;
 let deregisterFrontend = () => Promise.resolve();
 
 function launch(command, args, cwd = project) {
@@ -47,7 +48,13 @@ async function stop(code) {
   stopping = true;
   process.exitCode = code;
   await deregisterFrontend();
-  for (const child of children) child.kill("SIGTERM");
+  // Keep Eureka available while the other services deregister.
+  await Promise.all([...children].filter((child) => child !== discovery).map((child) => {
+    const stopped = exitCode(child);
+    child.kill("SIGTERM");
+    return stopped;
+  }));
+  discovery?.kill("SIGTERM");
   if (reviewData) await rm(reviewData, { recursive: true, force: true });
 }
 
@@ -59,6 +66,7 @@ function service(name, command, args, { cwd = project, required = true } = {}) {
       if (required) void stop(code || 1);
     }
   });
+  return child;
 }
 
 async function waitForHealth(port, path = "/actuator/health", method = "GET") {
@@ -77,7 +85,7 @@ async function javaService(name, mainClass) {
   const target = resolve(project, "services", name, "target");
   const dependencies = await readFile(resolve(target, "runtime-classpath"), "utf8");
   const classpath = [resolve(target, "classes"), dependencies.trim()].join(delimiter);
-  service(name, "java", [
+  return service(name, "java", [
     "-cp", classpath, "ch.portfoliogalerie." + name + "." + mainClass,
     "--server.port=" + ports[name],
     "--eureka.client.service-url.defaultZone=" + localOrigin(ports.discovery) + "/eureka/",
@@ -103,7 +111,7 @@ try {
   ]);
   if (await exitCode(build)) throw new Error("Maven could not build the services.");
 
-  await javaService("discovery", "DiscoveryApplication");
+  discovery = await javaService("discovery", "DiscoveryApplication");
   await waitForHealth(ports.discovery);
   await javaService("gateway", "GatewayApplication");
   await javaService("portfolio", "PortfolioApplication");
@@ -126,7 +134,7 @@ try {
   if (review) {
     if (await exitCode(launch(process.execPath, ["scripts/seed.mjs"]))) throw new Error("Could not load examples.");
     const { captureReview } = await import("./review-gallery.mjs");
-    await captureReview(localOrigin(ports.gateway));
+    await captureReview(localOrigin(ports.gateway), process.argv.find((arg) => arg.startsWith("--check-url="))?.slice(12));
     await stop(0);
   }
 } catch (error) {
