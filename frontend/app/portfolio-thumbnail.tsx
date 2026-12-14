@@ -8,20 +8,16 @@ export function PortfolioThumbnail({ portfolio, sizes }: Readonly<{
   portfolio: Portfolio;
   sizes: string;
 }>) {
-  const [previewFailed, setPreviewFailed] = useState(false);
-
+  const [failed, setFailed] = useState(false);
   return (
     <span className="portfolio-thumbnail" aria-hidden="true">
-      <span className="thumbnail-placeholder">{previewFailed ? "Live-Vorschau öffnen" : portfolio.title}</span>
-      {!previewFailed && (
-        <Image
-          src={previewImage(portfolio)}
-          alt=""
-          fill
-          unoptimized
-          sizes={sizes}
-          onError={() => setPreviewFailed(true)}
-        />
+      {failed ? (
+        <span className="thumbnail-placeholder">
+          <strong>{portfolio.linked ? new URL(portfolio.siteUrl).hostname : portfolio.title}</strong>
+          <span>{portfolio.linked ? "Website ansehen" : "Live-Vorschau öffnen"}</span>
+        </span>
+      ) : (
+        <Image src={previewImage(portfolio)} alt="" fill unoptimized sizes={sizes} onError={() => setFailed(true)} />
       )}
     </span>
   );

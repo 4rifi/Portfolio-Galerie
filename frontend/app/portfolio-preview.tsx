@@ -1,8 +1,11 @@
 "use client";
 
+import { ArrowLeft, ArrowUpRight, Copy, Globe, Image as Picture, Monitor, Smartphone } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Portfolio } from "./portfolio";
+import { BookmarkButton } from "./bookmarks";
+import { previewImage, previewInfo, type Portfolio } from "./portfolio";
 
 function socialLabel(url: string) {
   const host = new URL(url).hostname.replace(/^www\./, "");
@@ -16,13 +19,31 @@ function socialLabel(url: string) {
   return labels[host] ?? host;
 }
 
+type View = "loading" | "live" | "picture" | "blocked" | "unavailable";
+
 export function PortfolioPreview({ portfolio }: Readonly<{ portfolio: Portfolio }>) {
   const title = useRef<HTMLHeadingElement>(null);
   const [copyStatus, setCopyStatus] = useState("");
+  const [narrow, setNarrow] = useState(false);
+  const [view, setView] = useState<View>(portfolio.linked ? "loading" : "live");
+  const direct = portfolio.originalUrl || portfolio.siteUrl;
+  const canToggle = portfolio.linked && (view === "live" || view === "picture");
+  const toggleLabel = view === "live" ? "Vorschaubild anzeigen" : "Live-Website anzeigen";
+  const widthLabel = narrow ? "Volle Breite" : "Smartphone-Ansicht";
 
   useEffect(() => {
-    title.current?.focus();
-  }, []);
+    title.current?.focus({ preventScroll: true });
+    if (!portfolio.linked) return;
+    const controller = new AbortController();
+    void previewInfo(portfolio, controller.signal)
+      .then((info) => {
+        if (!controller.signal.aborted) setView(info.embeddable ? "live" : "blocked");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setView("unavailable");
+      });
+    return () => controller.abort();
+  }, [portfolio]);
 
   async function copyPrompt() {
     try {
@@ -37,38 +58,71 @@ export function PortfolioPreview({ portfolio }: Readonly<{ portfolio: Portfolio 
     <section className="portfolio-preview" aria-labelledby="preview-title">
       <header className="preview-heading">
         <Link className="preview-back" href={"/galerie#portfolio-" + portfolio.slug}>
-          <span aria-hidden="true">←</span> Zur Galerie
+          <ArrowLeft size={17} /> Zur Galerie
         </Link>
         <h1 id="preview-title" ref={title} tabIndex={-1}>{portfolio.title}</h1>
-        <a className="button button-secondary" href={portfolio.originalUrl || portfolio.siteUrl} target="_blank" rel="noreferrer">
-          Website öffnen <span aria-hidden="true">↗</span>
-        </a>
+        <div className="header-actions">
+          <BookmarkButton slug={portfolio.slug} title={portfolio.title} />
+          {canToggle && (
+            <button type="button" className="icon-button" aria-label={toggleLabel} title={toggleLabel}
+              onClick={() => setView(view === "live" ? "picture" : "live")}>
+              {view === "live" ? <Picture size={18} /> : <Globe size={18} />}
+            </button>
+          )}
+          {view === "live" && (
+            <button type="button" className="icon-button width-toggle" aria-label={widthLabel} title={widthLabel}
+              onClick={() => setNarrow(!narrow)}>
+              {narrow ? <Monitor size={18} /> : <Smartphone size={18} />}
+            </button>
+          )}
+          <a className="button button-primary" href={direct} target="_blank" rel="noreferrer">
+            Website öffnen <ArrowUpRight size={16} />
+          </a>
+        </div>
       </header>
-
-      <div className="preview-browser">
-        <iframe
-          src={portfolio.siteUrl}
-          title={"Interaktive Vorschau von " + portfolio.title}
-          sandbox="allow-scripts"
-          referrerPolicy="no-referrer"
-        />
+      <div className="preview-browser" data-narrow={narrow && view === "live"}>
+        {view === "live" && (
+          <iframe src={portfolio.siteUrl} title={"Interaktive Vorschau von " + portfolio.title}
+            sandbox="allow-scripts" referrerPolicy="no-referrer" />
+        )}
+        {view === "loading" && <div className="empty" role="status">Vorschau wird geladen …</div>}
+        {view === "unavailable" && (
+          <div className="empty">
+            <Globe size={28} />
+            <p>Die Vorschau ist gerade nicht verfügbar.</p>
+            <a href={direct} target="_blank" rel="noreferrer" className="button button-secondary">
+              {new URL(direct).hostname} öffnen <ArrowUpRight size={16} />
+            </a>
+          </div>
+        )}
+        {(view === "blocked" || view === "picture") && (
+          <a className="linked-picture" href={direct} target="_blank" rel="noreferrer">
+            <span>{view === "blocked" ? "Diese Website erlaubt keine Einbettung." : "Vorschaubild"} Original öffnen <ArrowUpRight size={15} /></span>
+            <Image src={previewImage(portfolio)} alt={"Vorschaubild von " + portfolio.title}
+              width={1280} height={800} unoptimized onError={() => setView("unavailable")} />
+          </a>
+        )}
       </div>
-
       {(portfolio.repositoryUrl || portfolio.socialLinks.length > 0 || portfolio.prompt) && (
         <ul className="preview-actions" aria-label="Projektlinks und Design-Prompt">
           {portfolio.repositoryUrl && (
-            <li><a className="button button-secondary" href={portfolio.repositoryUrl} target="_blank" rel="noreferrer">Repository <span aria-hidden="true">↗</span></a></li>
+            <li><a className="button button-secondary" href={portfolio.repositoryUrl} target="_blank" rel="noreferrer">
+              Repository <ArrowUpRight size={15} />
+            </a></li>
           )}
           {portfolio.socialLinks.map((url) => (
-            <li key={url}><a className="button button-secondary" href={url} target="_blank" rel="noreferrer">{socialLabel(url)} <span aria-hidden="true">↗</span></a></li>
+            <li key={url}><a className="button button-secondary" href={url} target="_blank" rel="noreferrer">
+              {socialLabel(url)} <ArrowUpRight size={15} />
+            </a></li>
           ))}
           {portfolio.prompt && (
-            <li><button className="button button-secondary" type="button" onClick={() => void copyPrompt()}>Prompt kopieren</button></li>
+            <li><button className="button button-secondary" type="button" onClick={() => void copyPrompt()}>
+              <Copy size={15} /> Prompt kopieren
+            </button></li>
           )}
         </ul>
       )}
       {copyStatus && <p className="copy-status" role="status">{copyStatus}</p>}
-
       {(portfolio.description || portfolio.tags.length > 0 || portfolio.prompt) && (
         <div className="preview-info">
           {portfolio.description && <p>{portfolio.description}</p>}

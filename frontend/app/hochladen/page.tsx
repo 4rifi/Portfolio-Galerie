@@ -1,25 +1,24 @@
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { GalleryHeader } from "../gallery-header";
 import { UploadForm } from "../upload-form";
 
-export const metadata = { title: "Website hochladen | Portfolio-Galerie" };
+export const metadata = { title: "Website hinzufügen | Portfolio-Galerie" };
 
 export default function UploadPage() {
   return (
     <>
-      <header className="site-header">
-        <div className="shell header-inner">
-          <Link className="wordmark" href="/">Portfolio-Galerie</Link>
-          <div className="header-actions">
-            <Link className="preview-back" href="/galerie"><span aria-hidden="true">←</span> Zur Galerie</Link>
-          </div>
-        </div>
-      </header>
+      <GalleryHeader actions={
+        <Link className="preview-back" href="/galerie"><ArrowLeft size={17} /> Zur Galerie</Link>
+      } />
       <main className="shell upload-page">
-        <h1>Website hochladen</h1>
+        <h1>Website hinzufügen</h1>
         {process.env.GALLERY_DEMO === "1" ? (
           <div className="empty">
-            <p>In der lokalen Vollversion kannst du eigene Website-Ordner veröffentlichen.</p>
-            <a className="button button-primary" href="https://github.com/4rifi/Portfolio-Galerie#lokal-starten">Vollversion lokal starten <span aria-hidden="true">↗</span></a>
+            <p>In der lokalen Vollversion kannst du deine Website per URL oder als Ordner hinzufügen.</p>
+            <a className="button button-primary" href="https://github.com/4rifi/Portfolio-Galerie#lokal-starten">
+              Vollversion lokal starten <ArrowUpRight size={16} />
+            </a>
           </div>
         ) : <UploadForm />}
       </main>
