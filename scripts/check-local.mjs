@@ -56,10 +56,12 @@ function previewLink(page, title) {
 
 async function publish(page, title) {
   await page.goto(galleryUrl + "/hochladen");
-  await page.getByRole("heading", { name: "Website hochladen", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Website hinzufügen", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Ordner", exact: true }).click();
   await page.getByLabel("Website-Ordner auswählen").setInputFiles(folder);
   await page.getByText("Dateien im Ordner · 3", { exact: true }).waitFor();
   await page.getByLabel("Titel", { exact: true }).fill(title);
+  await page.locator(".extra-fields summary").click();
   await page.getByLabel("Repository", { exact: true }).fill(repositoryUrl);
   await page.getByLabel("Social-Links", { exact: true }).fill(profileUrl);
   await page.getByLabel("Design-Prompt", { exact: true }).fill(prompt);
@@ -92,6 +94,67 @@ async function checkRenderedPreview(page, title, detailUrl) {
     return [element.naturalWidth, element.naturalHeight];
   });
   assert.deepEqual(dimensions, [1280, 800]);
+  return siteId;
+}
+
+async function checkUrlSubmission(page, localSiteId) {
+  // Use the real registration and portfolio services. Only the external page and its render are simulated.
+  const address = "gallery.example/work?year=2026#project";
+  const preview = await page.request.get(galleryUrl + "/api/previews/" + localSiteId + ".png");
+  const bytes = await preview.body();
+  let policy = "blocked";
+  await page.route("**/api/previews/*.json", (route) => policy === "offline"
+    ? route.fulfill({ status: 502, json: { detail: "Preview unavailable." } })
+    : route.fulfill({ json: { title: "Linked Studio", linked: true, embeddable: policy === "live" } }));
+  await page.route("**/api/previews/*.png", (route) => route.fulfill({ contentType: "image/png", body: bytes }));
+  await page.route("https://gallery.example/**", (route) => route.fulfill({
+    contentType: "text/html", body: "<h1>Linked project</h1>",
+  }));
+
+  await page.goto(galleryUrl + "/hochladen");
+  await page.getByRole("button", { name: "URL", exact: true, pressed: true }).waitFor();
+  const input = page.getByLabel("Website-URL");
+  const publish = page.getByRole("button", { name: "Portfolio veröffentlichen" });
+  await input.fill("https://127.0.0.1");
+  await publish.click();
+  await page.getByRole("alert").filter({ hasText: "öffentliche Website" }).waitFor();
+  await input.fill(address);
+  const registered = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url() === galleryUrl + "/api/sites");
+  await page.getByRole("button", { name: "Vorschau laden" }).click();
+  const site = await (await registered).json();
+  assert.equal(site.linked, true);
+  assert.equal(site.siteUrl, "https://" + address);
+  await page.getByText("Bereit", { exact: true }).waitFor();
+  await page.getByText(/erlaubt keine Einbettung/).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await publish.click();
+  await page.getByRole("heading", { name: "Linked Studio", exact: true }).waitFor();
+  const detailPath = new URL(page.url()).pathname.split("/").at(-1);
+  const portfolio = await (await request(galleryUrl + "/api/portfolios/" + detailPath)).json();
+  assert.equal(portfolio.siteId, site.siteId, "Publishing reuses the prepared site.");
+  assert.equal(portfolio.originalUrl, site.siteUrl);
+  assert.equal(portfolio.linked, true);
+  await page.getByRole("link", { name: /erlaubt keine Einbettung/ }).waitFor();
+  assert.equal(await page.locator("iframe").count(), 0);
+  assert.equal(await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href"), site.siteUrl);
+
+  policy = "live";
+  await page.reload();
+  await page.frameLocator("iframe").getByRole("heading", { name: "Linked project" }).waitFor();
+  assert.equal(await page.locator("iframe").getAttribute("sandbox"), "allow-scripts");
+  await page.getByRole("button", { name: "Vorschaubild anzeigen" }).click();
+  await page.getByRole("button", { name: "Live-Website anzeigen" }).click();
+  await page.frameLocator("iframe").getByRole("heading").waitFor();
+
+  policy = "offline";
+  await page.goto(galleryUrl + "/hochladen");
+  await input.fill("offline.example");
+  await publish.click();
+  await page.getByRole("heading", { name: "offline.example", exact: true }).waitFor();
+  await page.getByText("Die Vorschau ist gerade nicht verfügbar.").waitFor();
+  assert.equal(await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href"), "https://offline.example/");
 }
 
 const activePorts = await Promise.all(
@@ -187,10 +250,11 @@ try {
 
   preview = start("services/preview/server.mjs");
   await waitForServices("UP");
-  await checkRenderedPreview(page, recoveryTitle, recoveryUrl);
+  const recoverySite = await checkRenderedPreview(page, recoveryTitle, recoveryUrl);
   await page.goto(detailUrl);
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
-  console.log("Local stack verified: seven services, actual loading, folder upload, detail reload, links, clipboard, rendering, preview outage, monitoring and recovery.");
+  await checkUrlSubmission(page, recoverySite);
+  console.log("Local stack verified: seven services, URL and folder submissions, embed states, detail reload, links, clipboard, rendering, preview outage, monitoring and recovery.");
 } finally {
   await browser?.close();
   await Promise.all([stop(preview), stop(stack)]);

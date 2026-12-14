@@ -54,8 +54,28 @@ try {
   await orbit.hover();
   assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "none");
 
+  const saveOrbit = page.getByRole("button", { name: "Orbit Studio merken" });
+  await saveOrbit.click();
+  await page.reload();
+  await page.getByRole("button", { name: "Orbit Studio merken", pressed: true }).waitFor();
+  const saved = page.getByRole("button", { name: "Merkliste", exact: true });
+  await saved.click();
+  assert.equal(await page.locator(".portfolio-card").count(), 1);
+  await saveOrbit.click();
+  await page.getByRole("heading", { name: "Deine Merkliste ist leer" }).waitFor();
+  await page.getByRole("button", { name: "Alle Websites anzeigen" }).click();
+  await page.getByRole("button", { name: "Kompaktes Raster" }).click();
+  assert.equal(await page.locator(".portfolio-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length), 3);
+  await page.getByRole("button", { name: "Grosse Vorschauen" }).click();
+
   const search = page.getByRole("searchbox", { name: "Portfolios suchen" });
   await search.waitFor({ state: "hidden" });
+  await page.keyboard.press("/");
+  await search.waitFor();
+  await search.fill("Kein Treffer");
+  await page.keyboard.press("Escape");
+  await search.waitFor({ state: "hidden" });
+  await orbit.waitFor();
   const searchToggle = page.getByRole("button", { name: /^Suche/ });
   await searchToggle.click();
   await search.fill("Signal");
@@ -77,6 +97,9 @@ try {
   assert.equal(await page.getByRole("navigation", { name: "Portfolio-Auswahl" }).count(), 0);
   const orbitFrame = 'iframe[title="Interaktive Vorschau von Orbit Studio"]';
   assert.ok(await page.locator(orbitFrame).evaluate((iframe) => iframe.getBoundingClientRect().width >= iframe.closest("main").clientWidth - 3));
+  await page.getByRole("button", { name: "Smartphone-Ansicht" }).click();
+  assert.equal(await page.locator(orbitFrame).evaluate((iframe) => iframe.offsetWidth), 390);
+  await page.getByRole("button", { name: "Volle Breite" }).click();
   const frame = page.frameLocator(orbitFrame);
   await frame.getByRole("link", { name: "Selected work", exact: true }).click();
   await frame.getByRole("heading", { name: /Selected\s*work/i }).waitFor();
@@ -100,14 +123,14 @@ try {
   await orbit.waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
-  await page.getByRole("link", { name: "Website hochladen" }).click();
+  await page.getByRole("link", { name: "Website hinzufügen" }).click();
   await page.waitForURL(new URL("hochladen/", url).href);
   await page.getByRole("link", { name: "Vollversion lokal starten" }).waitFor();
   await page.getByRole("link", { name: "Portfolio-Galerie" }).click();
   await page.getByRole("heading", { name: "Portfolio Internet Gallery" }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
-  console.log("Demo verified: landing wall, hover, gallery filters, reloadable detail links, iframe navigation, clipboard, upload entry point, and mobile layout.");
+  console.log("Demo verified: landing wall, hover, bookmarks, grid density, keyboard search, filters, detail links, frame widths, navigation, clipboard, submission entry point and mobile layout.");
 } finally {
   await browser.close();
 }
