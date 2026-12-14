@@ -2,9 +2,9 @@
 body { margin: 0; font: 17px/1.5 system-ui, sans-serif; color: #f1f3e7; background: #182321; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 24px 6vw; border-bottom: 1px solid #9cb5a542; font-weight: 650; }
 a { color: inherit; text-underline-offset: 5px; }
-main { position: relative; isolation: isolate; min-height: 530px; overflow: hidden; padding: 10vh 6vw 60px; }
-h1 { margin: 0; font-size: clamp(3.6rem, 13vw, 10rem); letter-spacing: -.095em; line-height: .82; }
-em { color: #d2f08f; font-family: Georgia, serif; font-weight: 400; }
+main { position: relative; isolation: isolate; min-height: max(530px, 100svh - 74px); overflow: hidden; padding: 10vh 6vw 60px; }
+h1 { margin: 0; font-size: clamp(3.6rem, 13vw, 10rem); letter-spacing: -.052em; line-height: .98; }
+em { color: #d2f08f; font-family: Georgia, serif; font-weight: 400; letter-spacing: -.04em; }
 p { max-width: 340px; margin: 28px 0 22px; }
 .action { display: inline-block; border-radius: 999px; padding: 10px 16px; background: #d2f08f; color: #182321; font-weight: 700; text-decoration: none; }
 .orbit { position: absolute; z-index: -1; right: -3vw; top: 4vh; width: min(60vw, 690px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 41% 40%, #90a46c, #567b5c 29%, #213b31 66%, transparent 68%); }
