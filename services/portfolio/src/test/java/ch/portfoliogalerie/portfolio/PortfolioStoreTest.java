@@ -18,6 +18,10 @@ class PortfolioStoreTest {
     @TempDir
     Path directory;
 
+    private PortfolioStore openStore() throws IOException {
+        return new PortfolioStore(new ObjectMapper(), directory.toString(), URI.create("http://127.0.0.1:3223"));
+    }
+
     @Test
     void readsExistingFolderPortfoliosWithoutALinkFlag() throws IOException {
         Files.writeString(directory.resolve("existing.json"), """
@@ -29,14 +33,15 @@ class PortfolioStoreTest {
               "publishedAt":"2026-01-01T00:00:00Z"
             }
             """);
-        var existing = new PortfolioStore(new ObjectMapper(), directory.toString()).list().getFirst();
+        var existing = openStore().list().getFirst();
         assertFalse(existing.linked());
+        assertEquals("http://127.0.0.1:3223/sites/" + existing.siteId() + "/", existing.siteUrl().toString());
         assertEquals("https://example.net/", existing.originalUrl());
     }
 
     @Test
     void usesTheRegisteredUrlEvenWhenADifferentOriginalWasSubmitted() throws IOException {
-        var store = new PortfolioStore(new ObjectMapper(), directory.toString());
+        var store = openStore();
         var draft = new PortfolioDraft(UUID.randomUUID(), "Studio", null, null, null,
             null, "https://other.example/", null).validate();
         var url = URI.create("https://example.org/work?year=2026#project");
@@ -44,6 +49,6 @@ class PortfolioStoreTest {
         assertTrue(saved.linked());
         assertEquals(url.toString(), saved.originalUrl());
         assertEquals(saved, store.publish(draft, url, true));
-        assertEquals(saved, new PortfolioStore(new ObjectMapper(), directory.toString()).list().getFirst());
+        assertEquals(saved, openStore().list().getFirst());
     }
 }

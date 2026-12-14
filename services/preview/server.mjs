@@ -3,10 +3,12 @@ import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { registerService } from "../register.mjs";
+import { localOrigin, servicePorts } from "../ports.mjs";
 import { prepareLinkedPage } from "./linked-page.mjs";
 
-const port = 3214;
-const origin = new URL(process.env.GALLERY_WEBSITE_ORIGIN ?? "http://127.0.0.1:3213");
+const ports = servicePorts();
+const port = ports.preview;
+const origin = new URL(process.env.GALLERY_WEBSITE_ORIGIN ?? localOrigin(ports.website));
 const dataRoot = process.env.GALLERY_DATA_DIR ?? resolve(import.meta.dirname, "../../.data");
 const cache = resolve(dataRoot, "previews");
 await mkdir(cache, { recursive: true });
@@ -21,7 +23,7 @@ class PreviewError extends Error {
 }
 
 async function loadSite(id) {
-  const response = await fetch("http://127.0.0.1:3210/api/sites/" + id, {
+  const response = await fetch(localOrigin(ports.gateway) + "/api/sites/" + id, {
     signal: AbortSignal.timeout(4000),
   });
   if (response.status === 404) throw new PreviewError(404, "Website not found.");

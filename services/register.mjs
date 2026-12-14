@@ -1,6 +1,7 @@
-const registry = "http://127.0.0.1:3216/eureka/apps";
+import { localOrigin, servicePorts } from "./ports.mjs";
 
-export function registerService(name, port) {
+export function registerService(name, port, registryPort = servicePorts().discovery) {
+  const registry = localOrigin(registryPort) + "/eureka/apps";
   const app = name.toUpperCase();
   const host = "127.0.0.1";
   const serviceUrl = "http://" + host + ":" + port;

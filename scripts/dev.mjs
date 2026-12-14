@@ -1,16 +1,25 @@
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { delimiter, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { registerService } from "../services/register.mjs";
+import { localOrigin, servicePorts } from "../services/ports.mjs";
 
 const project = resolve(import.meta.dirname, "..");
 const frontend = resolve(project, "frontend");
 const next = resolve(project, "node_modules/next/dist/bin/next");
 const production = process.argv.includes("--production");
+const review = process.argv.includes("--review");
+const portOverride = process.argv.find((arg) => arg.startsWith("--port="))?.slice(7);
+const ports = servicePorts(portOverride ?? (review ? 3220 : undefined));
+const reviewData = review ? await mkdtemp(resolve(tmpdir(), "gallery-review-")) : null;
 const environment = {
   ...process.env,
-  GALLERY_DATA_DIR: process.env.GALLERY_DATA_DIR ?? resolve(project, ".data"),
+  GALLERY_DATA_DIR: reviewData ?? process.env.GALLERY_DATA_DIR ?? resolve(project, ".data"),
+  GALLERY_PORT: String(ports.gateway),
+  GALLERY_WEBSITE_ORIGIN: review ? localOrigin(ports.website) : process.env.GALLERY_WEBSITE_ORIGIN ?? localOrigin(ports.website),
+  GALLERY_REVIEW: review ? "1" : "0",
   GALLERY_DEMO: "0",
   NEXT_TELEMETRY_DISABLED: "1",
 };
@@ -39,6 +48,7 @@ async function stop(code) {
   process.exitCode = code;
   await deregisterFrontend();
   for (const child of children) child.kill("SIGTERM");
+  if (reviewData) await rm(reviewData, { recursive: true, force: true });
 }
 
 function service(name, command, args, { cwd = project, required = true } = {}) {
@@ -67,13 +77,22 @@ async function javaService(name, mainClass) {
   const target = resolve(project, "services", name, "target");
   const dependencies = await readFile(resolve(target, "runtime-classpath"), "utf8");
   const classpath = [resolve(target, "classes"), dependencies.trim()].join(delimiter);
-  service(name, "java", ["-cp", classpath, "ch.portfoliogalerie." + name + "." + mainClass]);
+  service(name, "java", [
+    "-cp", classpath, "ch.portfoliogalerie." + name + "." + mainClass,
+    "--server.port=" + ports[name],
+    "--eureka.client.service-url.defaultZone=" + localOrigin(ports.discovery) + "/eureka/",
+    "--gallery.gateway-url=" + localOrigin(ports.gateway),
+  ]);
 }
 
 process.once("SIGINT", () => void stop(0));
 process.once("SIGTERM", () => void stop(0));
 
 try {
+  await Promise.all(Object.values(ports).map(async (port) => {
+    const active = await fetch(localOrigin(port) + "/actuator/health", { signal: AbortSignal.timeout(1200) }).catch(() => null);
+    if (active) throw new Error("Port " + port + " is already in use. Choose a different gateway with --port=3230.");
+  }));
   if (production) {
     const build = launch(process.execPath, [next, "build"], frontend);
     if (await exitCode(build)) throw new Error("Next.js could not build the frontend.");
@@ -85,7 +104,7 @@ try {
   if (await exitCode(build)) throw new Error("Maven could not build the services.");
 
   await javaService("discovery", "DiscoveryApplication");
-  await waitForHealth(3216);
+  await waitForHealth(ports.discovery);
   await javaService("gateway", "GatewayApplication");
   await javaService("portfolio", "PortfolioApplication");
   await javaService("website", "WebsiteApplication");
@@ -95,15 +114,21 @@ try {
   }
 
   service("frontend", process.execPath, [
-    next, production ? "start" : "dev", "--hostname", "127.0.0.1", "--port", "3211",
+    next, production ? "start" : "dev", "--hostname", "127.0.0.1", "--port", String(ports.frontend),
   ], { cwd: frontend });
-  await waitForHealth(3211);
-  deregisterFrontend = registerService("frontend", 3211);
-  await waitForHealth(3210, "/api/portfolios");
-  await waitForHealth(3210, "/api/sites", "OPTIONS");
-  await waitForHealth(3210, "/");
-  console.log("Gallery: http://localhost:3210/");
-  console.log("Monitoring: http://localhost:3215/monitor");
+  await waitForHealth(ports.frontend);
+  deregisterFrontend = registerService("frontend", ports.frontend, ports.discovery);
+  await waitForHealth(ports.gateway, "/api/portfolios");
+  await waitForHealth(ports.gateway, "/api/sites", "OPTIONS");
+  await waitForHealth(ports.gateway, "/");
+  console.log("Gallery: " + localOrigin(ports.gateway) + "/");
+  console.log("Monitoring: " + localOrigin(ports.monitoring) + "/monitor");
+  if (review) {
+    if (await exitCode(launch(process.execPath, ["scripts/seed.mjs"]))) throw new Error("Could not load examples.");
+    const { captureReview } = await import("./review-gallery.mjs");
+    await captureReview(localOrigin(ports.gateway));
+    await stop(0);
+  }
 } catch (error) {
   if (!stopping) {
     console.error(error.message);

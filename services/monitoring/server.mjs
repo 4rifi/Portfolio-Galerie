@@ -1,17 +1,19 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { registerService } from "../register.mjs";
+import { servicePorts } from "../ports.mjs";
 
-const port = 3215;
+const ports = servicePorts();
+const port = ports.monitoring;
 const dashboard = await readFile(new URL("./dashboard.html", import.meta.url));
 const services = [
-  { label: "Gateway", port: 3210 },
-  { label: "Frontend", port: 3211 },
-  { label: "Portfolio-Service", port: 3212 },
-  { label: "Website-Service", port: 3213 },
-  { label: "Preview-Service", port: 3214 },
+  { label: "Gateway", port: ports.gateway },
+  { label: "Frontend", port: ports.frontend },
+  { label: "Portfolio-Service", port: ports.portfolio },
+  { label: "Website-Service", port: ports.website },
+  { label: "Preview-Service", port: ports.preview },
   { label: "Monitoring", port },
-  { label: "Eureka", port: 3216 },
+  { label: "Eureka", port: ports.discovery },
 ];
 
 async function check(service) {

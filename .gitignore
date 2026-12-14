@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-review/
 next-env.d.ts
 out/
 target/

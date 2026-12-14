@@ -3,8 +3,9 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import examples from "../examples/catalog.json" with { type: "json" };
+import { localOrigin, servicePorts } from "../services/ports.mjs";
 
-const gateway = "http://127.0.0.1:3210";
+const gateway = localOrigin(servicePorts().gateway);
 
 async function request(path, options) {
   const response = await fetch(gateway + path, { ...options, signal: AbortSignal.timeout(20_000) });

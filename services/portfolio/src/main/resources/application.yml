@@ -20,3 +20,4 @@ eureka:
 gallery:
   root: ${GALLERY_DATA_DIR:../../.data}/portfolios
   gateway-url: http://127.0.0.1:3210
+  website-origin: ${GALLERY_WEBSITE_ORIGIN:http://127.0.0.1:3213}
