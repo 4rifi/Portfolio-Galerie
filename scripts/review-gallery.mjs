@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import examples from "../examples/catalog.json" with { type: "json" };
 
 const output = resolve(import.meta.dirname, "../frontend/public/studio/images");
+const docs = resolve(import.meta.dirname, "../docs/design/studio");
 const desktop = { width: 1440, height: 900 };
 const mobile = { width: 390, height: 844 };
 
@@ -45,6 +46,7 @@ export async function captureReview(origin, checkUrl) {
     await response.arrayBuffer();
   }
   await mkdir(output, { recursive: true });
+  await mkdir(docs, { recursive: true });
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: desktop, reducedMotion: "reduce" });
@@ -58,7 +60,22 @@ export async function captureReview(origin, checkUrl) {
       await page.screenshot({ path: resolve(output, name + ".jpg"), type: "jpeg", quality: 91, fullPage });
       console.log("Captured " + name);
     };
-    await page.goto(origin);
+    // Pause the real response so the loading copy can be reviewed on a fast connection.
+    const pending = Promise.withResolvers();
+    await page.route(origin + "/api/portfolios", async (route) => {
+      await pending.promise;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await page.goto(origin, { waitUntil: "domcontentloaded" });
+      await page.getByText("Getting the gallery ready…").waitFor();
+      await page.locator(".intro-track").hover();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: resolve(docs, "intro.jpg"), type: "jpeg", quality: 90 });
+    } finally {
+      pending.resolve();
+    }
+    await page.mouse.move(0, 0);
     await page.locator(".wall-frame").first().waitFor();
     await shot("01-eingang");
     await page.locator(".wall-frame").first().hover();
@@ -107,8 +124,6 @@ export async function captureReview(origin, checkUrl) {
     await page.getByRole("button", { name: "Weiter" }).click();
     await page.mouse.move(0, 0);
     await page.locator("#image").evaluate((image) => image.decode());
-    const docs = resolve(import.meta.dirname, "../docs/design/studio");
-    await mkdir(docs, { recursive: true });
     await page.screenshot({ path: resolve(docs, "feedback.jpg"), type: "jpeg", quality: 90 });
     // External checks are opt-in. Only the bundled examples are captured for publication.
     if (checkUrl) await verifyLink(page, origin, checkUrl);
