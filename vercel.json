@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": { "root": "frontend/", "framework": "nextjs" },
+    "portfolio": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Dockerfile#portfolio",
+      "bindings": [
+        { "type": "service", "service": "website", "format": "url", "env": "WEBSITE_URL" },
+        { "type": "service", "service": "preview", "format": "url", "env": "PREVIEW_URL" }
+      ]
+    },
+    "website": { "root": ".", "runtime": "container", "entrypoint": "Dockerfile#website" },
+    "preview": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Dockerfile#preview",
+      "bindings": [
+        { "type": "service", "service": "portfolio", "format": "url", "env": "PORTFOLIO_URL" }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/previews/(.*)", "destination": { "service": "preview" } },
+    { "source": "/api/(.*)", "destination": { "service": "portfolio" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ],
+  "crons": [
+    { "path": "/api/cron/cleanup", "schedule": "25 3 * * *" }
+  ]
+}

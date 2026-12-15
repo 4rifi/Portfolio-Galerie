@@ -1,0 +1,11 @@
+.data
+.data-demo
+.env*
+**/.env*
+**/target
+**/.next
+**/.next-review
+**/node_modules
+frontend/out
+assignment
+docs

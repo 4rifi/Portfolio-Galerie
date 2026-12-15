@@ -1,0 +1,25 @@
+server:
+  address: 0.0.0.0
+  port: ${PORT:80}
+spring:
+  cloud:
+    discovery:
+      enabled: false
+  datasource:
+    url: ${GALLERY_JDBC_URL}
+    username: ${GALLERY_DB_USER}
+    password: ${GALLERY_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 3
+      connection-timeout: 10000
+eureka:
+  client:
+    enabled: false
+gallery:
+  public-origin: ${GALLERY_PUBLIC_ORIGIN}
+  site-service: ${WEBSITE_URL}
+  preview-service: ${PREVIEW_URL}
+  auth-mode: github
+  folders-enabled: false
+  import-legacy: false
+  local-cleanup: false

@@ -1,0 +1,12 @@
+**
+!pom.xml
+!package*.json
+!services/
+!services/*/
+!services/*/pom.xml
+!services/portfolio/src/main/**
+!services/website/src/main/**
+!services/preview/package.json
+!services/preview/*.mjs
+!services/ports.mjs
+!services/register.mjs

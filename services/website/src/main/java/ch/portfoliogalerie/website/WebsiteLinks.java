@@ -19,6 +19,8 @@ import java.util.UUID;
 class WebsiteLinks {
     private static final Set<String> LOCAL_SUFFIXES = Set.of("localhost", "local", "internal", "lan", "home", "arpa", "onion");
     private final Path links;
+    @Value("${gallery.stateless-links:false}")
+    private boolean stateless;
 
     WebsiteLinks(@Value("${gallery.root}") String root) throws IOException {
         links = Files.createDirectories(Path.of(root).resolve(".links"));
@@ -47,6 +49,8 @@ class WebsiteLinks {
 
     UUID save(URI url) throws IOException {
         UUID id = UUID.randomUUID();
+        // The portfolio database is the durable source of truth for URL-only deployments.
+        if (stateless) return id;
         Path temporary = Files.createTempFile(links, ".link-", ".tmp");
         try {
             Files.writeString(temporary, url.toASCIIString());

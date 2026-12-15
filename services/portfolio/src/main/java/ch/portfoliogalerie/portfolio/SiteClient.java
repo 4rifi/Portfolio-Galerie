@@ -25,10 +25,14 @@ class SiteClient {
     SiteClient(ObjectMapper json, @Value("${gallery.site-service}") URI websites,
                @Value("${gallery.preview-service}") URI previews, @Value("${gallery.service-key}") String key) {
         if (key.length() < 32) throw new IllegalArgumentException("Missing or weak service key.");
-        this.websites = websites;
-        this.previews = previews;
+        this.websites = base(websites);
+        this.previews = base(previews);
         this.key = key;
         this.json = json;
+    }
+
+    private URI base(URI endpoint) {
+        return endpoint.toString().endsWith("/") ? endpoint : URI.create(endpoint + "/");
     }
 
     private HttpResponse<String> send(HttpRequest.Builder request) {
@@ -44,7 +48,7 @@ class SiteClient {
     }
 
     PortfolioStore.Site register(byte[] bytes, String type) {
-        var result = send(HttpRequest.newBuilder(websites.resolve("/api/sites"))
+        var result = send(HttpRequest.newBuilder(websites.resolve("api/sites"))
             .header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(bytes)));
         if (result.statusCode() == 400) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Check the website address or folder.");
@@ -54,8 +58,8 @@ class SiteClient {
     }
 
     void remove(UUID id) {
-        if (send(HttpRequest.newBuilder(previews.resolve("/internal/previews/" + id)).DELETE()).statusCode() != 204
-            || send(HttpRequest.newBuilder(websites.resolve("/internal/sites/" + id)).DELETE()).statusCode() != 204) {
+        if (send(HttpRequest.newBuilder(previews.resolve("internal/previews/" + id)).DELETE()).statusCode() != 204
+            || send(HttpRequest.newBuilder(websites.resolve("internal/sites/" + id)).DELETE()).statusCode() != 204) {
             throw unavailable();
         }
     }
