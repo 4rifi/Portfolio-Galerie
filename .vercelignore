@@ -1,5 +1,6 @@
 .data
 .data-demo
+.data-e2e
 .env*
 **/.env*
 **/target

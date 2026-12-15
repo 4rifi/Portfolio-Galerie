@@ -1,12 +1,6 @@
 package ch.portfoliogalerie.portfolio;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,45 +11,74 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-class PortfolioStoreTest {
-    @TempDir
-    Path directory;
-    private JdbcTemplate db;
-    private Accounts accounts;
-    private final Accounts.User owner = new Accounts.User("1", "Owner", true);
-    private final Accounts.User creator = new Accounts.User("2", "Creator", false);
-    private final Accounts.User other = new Accounts.User("3", "Owner", false);
+class PortfolioStoreTest extends PortfolioTestDatabase {
+    @Test
+    void buildsTheSlugFromTheTitle() throws IOException {
+        var store = openStore();
+        var site = UUID.randomUUID();
+        var url = registerFolder(store, site);
 
-    @BeforeEach
-    void database() {
-        String postgres = System.getenv("GALLERY_TEST_POSTGRES");
-        String url = postgres == null ? "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1" : postgres;
-        var dataSource = new DriverManagerDataSource(url);
-        db = new JdbcTemplate(dataSource);
-        if (postgres != null) {
-            String schema = "test_" + UUID.randomUUID().toString().replace("-", "");
-            db.execute("CREATE SCHEMA " + schema);
-            dataSource.setSchema(schema);
-        }
-        new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
-        accounts = new Accounts(db, "1", URI.create("https://gallery.example"), "github", "1");
-        for (var actor : java.util.List.of(owner, creator, other)) {
-            db.update("INSERT INTO gallery_users(id, login) VALUES (?, ?)", actor.id(), actor.login());
+        var portfolio = store.publish(creator, draft(site, "Form und Fläche"));
+
+        assertThat(portfolio.slug()).isEqualTo("form-und-flache-" + site);
+        assertThat(portfolio.siteUrl()).isEqualTo(url);
+    }
+
+    @Test
+    void fallsBackToAGenericSlugWhenTheTitleHasNoLetters() throws IOException {
+        var store = openStore();
+        var site = UUID.randomUUID();
+        registerFolder(store, site);
+
+        assertThat(store.publish(creator, draft(site, "!!!")).slug()).isEqualTo("portfolio-" + site);
+    }
+
+    @Test
+    void keepsTheFirstEntryWhenASiteIsPublishedTwice() throws IOException {
+        var store = openStore();
+        var site = UUID.randomUUID();
+        registerFolder(store, site);
+        var first = store.publish(creator, draft(site, "Orbit Studio"));
+
+        var second = store.publish(creator, draft(site, "Ein anderer Titel"));
+
+        assertThat(second).isEqualTo(first);
+        assertThat(store.list()).containsExactly(first);
+    }
+
+    @Test
+    void listsTheNewestEntryFirstAndKeepsEntriesAcrossRestarts() throws IOException {
+        UUID id = UUID.randomUUID();
+        var older = new Portfolio(
+            "older", id, "Älter", "", List.of(), List.of(), "", "", "",
+            WEBSITE.resolve("/sites/" + id + "/"), Instant.parse("2025-01-01T00:00:00Z"), false
+        );
+        Path legacy = directory.resolve(id + ".json");
+        new ObjectMapper().writeValue(legacy.toFile(), older);
+        var store = openStore();
+        var site = UUID.randomUUID();
+        registerFolder(store, site);
+        var newer = store.publish(creator, draft(site, "Neuer"));
+
+        assertThat(openStore().list()).containsExactly(newer, older);
+        try (var files = Files.list(directory)) {
+            assertThat(files).containsExactly(legacy);
         }
     }
 
-    private PortfolioStore openStore() throws IOException {
-        var store = new PortfolioStore(db, new ObjectMapper(), directory.toString(), URI.create("http://127.0.0.1:3223"), true, 0);
-        store.run(null);
-        return store;
+    private static PortfolioDraft draft(UUID site, String title) {
+        return new PortfolioDraft(site, title, "", List.of("Webdesign"), List.of(), "", "", "").validate();
     }
 
     @Test

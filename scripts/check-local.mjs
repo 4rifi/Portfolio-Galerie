@@ -7,12 +7,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { localOrigin, servicePorts } from "../services/ports.mjs";
 import { checkAccess } from "./check-access.mjs";
 import { checkDashboard } from "./check-dashboard.mjs";
 
 const root = resolve(import.meta.dirname, "..");
-const galleryUrl = "http://127.0.0.1:3210";
-const monitorUrl = "http://127.0.0.1:3215/monitor/status";
+const ports = servicePorts(process.argv.find((arg) => arg.startsWith("--port="))?.slice(7));
+const galleryUrl = localOrigin(ports.gateway);
+const monitorUrl = localOrigin(ports.monitoring) + "/monitor/status";
 const folder = resolve(root, "examples/orbit");
 const repositoryUrl = "https://github.com/4rifi/Portfolio-Galerie";
 const profileUrl = "https://github.com/4rifi";
@@ -57,13 +59,14 @@ function previewLink(page, title) {
   return page.getByRole("link", { name: "Live-Vorschau von " + title + " öffnen", exact: true });
 }
 
-async function publish(page, title) {
+async function publish(page, title, tags) {
   await page.goto(galleryUrl + "/hochladen");
   await page.getByRole("heading", { name: "Website hinzufügen", exact: true }).waitFor();
   await page.getByRole("button", { name: "Ordner", exact: true }).click();
   await page.getByLabel("Website-Ordner auswählen").setInputFiles(folder);
   await page.getByText("Dateien im Ordner · 3", { exact: true }).waitFor();
   await page.getByLabel("Titel", { exact: true }).fill(title);
+  await page.getByLabel("Tags", { exact: true }).fill(tags);
   await page.locator(".extra-fields summary").click();
   await page.getByLabel("Repository", { exact: true }).fill(repositoryUrl);
   await page.getByLabel("Social-Links", { exact: true }).fill(profileUrl);
@@ -77,6 +80,32 @@ async function publish(page, title) {
   }
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   return page.url();
+}
+
+async function checkHover(page, link) {
+  const image = link.locator("img");
+  await page.mouse.move(0, 0);
+  assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "grayscale(1)");
+  await link.hover();
+  assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "none");
+}
+
+async function checkFilters(page, title, recoveryTitle) {
+  const first = previewLink(page, title);
+  const second = previewLink(page, recoveryTitle);
+  await first.waitFor();
+  await second.waitFor();
+  await page.getByRole("button", { name: "Suche", exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Portfolios suchen" });
+  await search.fill(recoveryTitle);
+  await first.waitFor({ state: "hidden" });
+  await second.waitFor();
+  await search.fill("");
+  await page.getByRole("button", { name: "Interaktiv", exact: true }).click();
+  await first.waitFor();
+  await second.waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Alle", exact: true }).click();
+  await second.waitFor();
 }
 
 async function checkRenderedPreview(page, title, detailUrl) {
@@ -97,6 +126,7 @@ async function checkRenderedPreview(page, title, detailUrl) {
     return [element.naturalWidth, element.naturalHeight];
   });
   assert.deepEqual(dimensions, [1280, 800]);
+  await checkHover(page, previewLink(page, title));
   return siteId;
 }
 
@@ -164,14 +194,14 @@ async function checkUrlSubmission(page, localSiteId) {
 }
 
 const activePorts = await Promise.all(
-  Array.from({ length: 7 }, (_, index) => 3210 + index)
-    .map(async (port) => await request("http://127.0.0.1:" + port + "/actuator/health").then(() => port, () => null)),
+  Object.values(ports).map((port) => request(localOrigin(port) + "/actuator/health").then(() => port, () => null)),
 );
-assert.ok(activePorts.every((port) => port === null), "Stop running gallery services before starting the isolated check.");
+assert.ok(activePorts.every((port) => port === null), "Choose free ports for the isolated check with --port=3250.");
 
 const data = await mkdtemp(join(tmpdir(), "portfolio-gallery-check-"));
 const environment = {
-  ...process.env, GALLERY_PORT: "3210", GALLERY_DATA_DIR: data,
+  ...process.env, GALLERY_PORT: String(ports.gateway), GALLERY_DATA_DIR: data,
+  PORTFOLIO_URL: localOrigin(ports.portfolio), GALLERY_WEBSITE_ORIGIN: localOrigin(ports.website),
   GALLERY_AUTH_MODE: "demo", GALLERY_SERVICE_KEY: randomBytes(32).toString("hex"),
 };
 const start = (script, ...args) => spawn(process.execPath, [script, ...args], {
@@ -230,7 +260,7 @@ try {
   };
   await signIn();
   const title = "Orbit Studio Local Check";
-  const detailUrl = await publish(page, title);
+  const detailUrl = await publish(page, title, "E2E, Interaktiv");
   await page.reload();
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   const frame = page.frameLocator("iframe");
@@ -242,25 +272,27 @@ try {
   await page.getByText("Prompt kopiert.", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), prompt);
   const directUrl = await page.getByRole("link", { name: "Website öffnen" }).getAttribute("href");
-  assert.match(directUrl, /^http:\/\/127\.0\.0\.1:3213\/sites\/[a-f0-9-]+\/$/);
-  assert.ok((await request(directUrl)).ok, "The direct website link responds.");
-  await checkRenderedPreview(page, title, detailUrl);
+  const siteId = await checkRenderedPreview(page, title, detailUrl);
+  assert.equal(directUrl, localOrigin(ports.website) + "/sites/" + siteId + "/");
+  for (const path of ["", "work/", "style.css"]) {
+    const file = await request(new URL(path, directUrl));
+    assert.equal(file.status, 200, "Hosted file " + path + " is missing.");
+    assert.ok((await file.text()).length > 0);
+  }
   await checkAccess(galleryUrl, (await (await request(listUrl)).json())[0]);
   await signIn();
   await checkDashboard(page, galleryUrl, title);
   await page.goto(galleryUrl);
   const wall = page.getByRole("group", { name: "Galeriewand" });
-  const wallPreview = previewLink(wall, title);
-  const image = wallPreview.locator("img");
-  await page.mouse.move(0, 0);
-  assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "grayscale(1)");
-  await wallPreview.hover();
-  assert.equal(await image.evaluate((node) => getComputedStyle(node).filter), "none");
+  await checkHover(page, previewLink(wall, title));
 
   await stop(preview);
   await waitForServices("DOWN");
+  await page.goto(galleryUrl + "/monitor");
+  const previewRow = page.getByRole("row").filter({ hasText: "Preview-Service" });
+  await previewRow.getByText("Ausgefallen", { exact: true }).waitFor();
   const recoveryTitle = "Orbit Studio Recovery Check";
-  const recoveryUrl = await publish(page, recoveryTitle);
+  const recoveryUrl = await publish(page, recoveryTitle, "E2E, Recovery");
   await page.getByRole("link", { name: "Zur Galerie" }).click();
   const recoveryCard = previewLink(page, recoveryTitle);
   await recoveryCard.getByText("Live-Vorschau öffnen", { exact: true }).waitFor();
@@ -270,6 +302,7 @@ try {
   preview = start("services/preview/server.mjs");
   await waitForServices("UP");
   const recoverySite = await checkRenderedPreview(page, recoveryTitle, recoveryUrl);
+  await checkFilters(page, title, recoveryTitle);
   await page.goto(detailUrl);
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   await checkUrlSubmission(page, recoverySite);

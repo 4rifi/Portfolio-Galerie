@@ -47,7 +47,10 @@ let discovery;
 let deregisterFrontend = () => Promise.resolve();
 
 function launch(command, args, cwd = project) {
-  const child = spawn(command, args, { cwd, env: environment, stdio: "inherit" });
+  const batch = process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
+  const child = spawn(batch ? '"' + command + '"' : command, args, {
+    cwd, env: environment, stdio: "inherit", shell: batch,
+  });
   children.add(child);
   child.once("exit", () => children.delete(child));
   child.once("error", (error) => console.error(error.message));
@@ -124,7 +127,8 @@ try {
     if (await exitCode(build)) throw new Error("Next.js could not build the frontend.");
   }
 
-  const build = launch(process.env.MAVEN_BIN ?? "mvn", [
+  const maven = process.env.MAVEN_BIN ?? (process.platform === "win32" ? "mvn.cmd" : "mvn");
+  const build = launch(maven, [
     "-q", "compile", "dependency:build-classpath", "-Dmdep.outputFile=target/runtime-classpath", "-DincludeScope=runtime",
   ]);
   if (await exitCode(build)) throw new Error("Maven could not build the services.");

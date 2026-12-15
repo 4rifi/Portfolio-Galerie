@@ -6,6 +6,7 @@ out/
 target/
 .data/
 .data-demo/
+.data-e2e/
 .vercel/
 *.tsbuildinfo
 .env*

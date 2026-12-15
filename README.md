@@ -133,7 +133,11 @@ npm run lint
 npm run build
 ```
 
-Mit `npm run check:local` startet ein Browser-Test den Stack in einem temporären Datenordner. Der Test prüft den Ladezustand, URL-Einträge, einen echten Ordner-Upload, die Portfolio-URL nach dem Neuladen, das gerenderte Vorschaubild und den Feedbackbogen. Die externen Seiten und ihre Renderantworten werden in diesem Test simuliert. Er stoppt den Preview-Service und prüft den Platzhalter, die weiterhin bedienbare Website sowie den Ausfall und die Erholung im Monitoring. Der Test braucht freie Ports von 3210 bis 3216.
+Die [CI-Pipeline](.github/workflows/ci.yml) prüft bei Pull Requests und Pushes auf `main` die Java-Tests, TypeScript und den Code-Stil. Die Tests des Portfolio-Service prüfen unter anderem Titel und Links, die Reihenfolge der Einträge, Tag-Filter, Detailabruf und Zugriffsrechte. Bei Änderungen an den Diensten oder dem Frontend prüft [der zweite Workflow](.github/workflows/local-checks.yml) zusätzlich PostgreSQL, die Docker-Images und das Verhalten im Browser.
+
+Mit `npm run check` oder `npm run check:local` startet ein Browser-Test alle sieben Dienste mit Testkonten und einem temporären Datenordner. Die Ports 3210 bis 3216 müssen frei sein. Mit `npm run check -- --port=3250` kannst du eine andere Portgruppe wählen.
+
+Der Test lädt [Orbit Studio](examples/orbit) als Ordner hoch, öffnet die Unterseite im Iframe und ruft das Stylesheet direkt ab. Er prüft den Farbwechsel beim Hover, Suche und Tag-Filter, Projektlinks, das Kopieren des Prompts und den Feedbackbogen. Bei einem simulierten Ausfall des Preview-Service prüft er die Meldung im Monitoring, den anklickbaren Platzhalter und die Rückkehr des Vorschaubildes. Beim URL-Test laufen Registrierung und Veröffentlichung über die echten Dienste. Die externe Seite und ihre Renderantworten werden simuliert.
 
 Mit `npm run start -- --review` erzeugst du die [Dokumentationsbilder](docs/design/studio/README.md) aus den drei Beispiel-Websites in einer eigenen Testgalerie. Der optionale Zusatz `--check-url=https://example.org/` prüft anschliessend eine echte öffentliche Adresse im Browser.
 
