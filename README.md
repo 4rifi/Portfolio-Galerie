@@ -93,7 +93,7 @@ npm run lint
 npm run build
 ```
 
-Der lokale Check hat Typecheck, Lint, den Frontend-Build und vier Maven-Tests bestanden. Der Test mit MockMvc lädt ein ZIP über den HTTP-Controller hoch und prüft den Abruf der Startseite, einer Projekt-Unterseite und des Stylesheets. Für den Ordnertransfer wurde geprüft, dass der Website-Service die erzeugten Upload-Daten samt Unterseite und Stylesheet korrekt speichert. Die statische Mini-Demo wird im GitHub-Pages-Workflow im Browser geprüft.
+Der lokale Check hat Typecheck, Lint, den Frontend-Build und 21 Maven-Tests bestanden. Die Maven-Tests, Typecheck und Lint laufen bei jedem Push im CI-Workflow. Die Tests des Portfolio-Service prüfen die Validierung von Titel, Tags und Links, die Slugs und die Reihenfolge der Einträge sowie Tag-Filter und Detailabruf der API. Der Test mit MockMvc lädt ein ZIP über den HTTP-Controller hoch und prüft den Abruf der Startseite, einer Projekt-Unterseite und des Stylesheets. Für den Ordnertransfer wurde geprüft, dass der Website-Service die erzeugten Upload-Daten samt Unterseite und Stylesheet korrekt speichert. Die statische Mini-Demo wird im GitHub-Pages-Workflow im Browser geprüft.
 
 Der Ende-zu-Ende-Test und der Ausfalltest laufen gegen die gestartete Galerie. Startet sie ohne Preview-Service und mit eigenem Datenordner, damit die Testeinträge nicht in `.data/` landen. Danach startet ihr den Test in einem zweiten Terminal.
 
