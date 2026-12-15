@@ -15,7 +15,10 @@ let stopping = false;
 let deregisterFrontend = () => Promise.resolve();
 
 function launch(command, args, cwd = project) {
-  const child = spawn(command, args, { cwd, env: environment, stdio: "inherit" });
+  const batch = process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
+  const child = spawn(batch ? '"' + command + '"' : command, args, {
+    cwd, env: environment, stdio: "inherit", shell: batch,
+  });
   children.add(child);
   child.once("exit", () => children.delete(child));
   child.once("error", (error) => console.error(error.message));
@@ -69,10 +72,16 @@ process.once("SIGINT", () => void stop(0));
 process.once("SIGTERM", () => void stop(0));
 
 try {
-  const build = launch(process.env.MAVEN_BIN ?? "mvn", [
+  const maven = process.env.MAVEN_BIN ?? (process.platform === "win32" ? "mvn.cmd" : "mvn");
+  const build = launch(maven, [
     "-q", "compile", "dependency:build-classpath", "-Dmdep.outputFile=target/runtime-classpath", "-DincludeScope=runtime",
   ]);
   if (await exitCode(build)) throw new Error("Maven could not build the services.");
+
+  const next = resolve(project, "node_modules/next/dist/bin/next");
+  const frontend = resolve(project, "frontend");
+  const frontendBuild = launch(process.execPath, [next, "build"], frontend);
+  if (await exitCode(frontendBuild)) throw new Error("Next.js could not build the frontend.");
 
   await javaService("discovery", "DiscoveryApplication");
   await waitForHealth(3216);
@@ -85,8 +94,8 @@ try {
   }
 
   service("frontend", process.execPath, [
-    resolve(project, "node_modules/next/dist/bin/next"), "dev", "--hostname", "127.0.0.1", "--port", "3211",
-  ], { cwd: resolve(project, "frontend") });
+    next, "start", "--hostname", "127.0.0.1", "--port", "3211",
+  ], { cwd: frontend });
   await waitForHealth(3211);
   deregisterFrontend = registerService("frontend", 3211);
   console.log("Gallery: http://localhost:3210/");
