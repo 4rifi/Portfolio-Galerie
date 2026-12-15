@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { checkAccess } from "./check-access.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const galleryUrl = "http://127.0.0.1:3210";
@@ -167,7 +169,10 @@ const activePorts = await Promise.all(
 assert.ok(activePorts.every((port) => port === null), "Stop running gallery services before starting the isolated check.");
 
 const data = await mkdtemp(join(tmpdir(), "portfolio-gallery-check-"));
-const environment = { ...process.env, GALLERY_PORT: "3210", GALLERY_DATA_DIR: data };
+const environment = {
+  ...process.env, GALLERY_PORT: "3210", GALLERY_DATA_DIR: data,
+  GALLERY_AUTH_MODE: "demo", GALLERY_SERVICE_KEY: randomBytes(32).toString("hex"),
+};
 const start = (script, ...args) => spawn(process.execPath, [script, ...args], {
   cwd: root,
   env: environment,
@@ -216,6 +221,13 @@ try {
   await page.getByText("Inspire others. Find inspiration.", { exact: true }).waitFor({ state: "hidden" });
   await page.unroute(listUrl);
 
+  const signIn = async () => {
+    const login = await page.request.post(galleryUrl + "/api/auth/demo", {
+      headers: { origin: galleryUrl, "x-gallery-action": "1" }, data: { account: "creator" },
+    });
+    assert.ok(login.ok());
+  };
+  await signIn();
   const title = "Orbit Studio Local Check";
   const detailUrl = await publish(page, title);
   await page.reload();
@@ -232,6 +244,8 @@ try {
   assert.match(directUrl, /^http:\/\/127\.0\.0\.1:3213\/sites\/[a-f0-9-]+\/$/);
   assert.ok((await request(directUrl)).ok, "The direct website link responds.");
   await checkRenderedPreview(page, title, detailUrl);
+  await checkAccess(galleryUrl, (await (await request(listUrl)).json())[0]);
+  await signIn();
   await page.goto(galleryUrl);
   const wall = page.getByRole("group", { name: "Galeriewand" });
   const wallPreview = previewLink(wall, title);

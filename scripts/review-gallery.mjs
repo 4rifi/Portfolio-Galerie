@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { checkAccess } from "./check-access.mjs";
 import examples from "../examples/catalog.json" with { type: "json" };
 
 const output = resolve(import.meta.dirname, "../frontend/public/studio/images");
@@ -45,6 +46,7 @@ export async function captureReview(origin, checkUrl) {
     assert.ok(response.ok, "Render failed for " + entry.title);
     await response.arrayBuffer();
   }
+  await checkAccess(origin, entries[0]);
   await mkdir(output, { recursive: true });
   await mkdir(docs, { recursive: true });
   const browser = await chromium.launch();
@@ -95,6 +97,10 @@ export async function captureReview(origin, checkUrl) {
     await shot("05-website", true);
     await page.getByRole("button", { name: "Smartphone-Ansicht" }).click();
     await shot("06-smartphone");
+    const login = await page.request.post(origin + "/api/auth/demo", {
+      headers: { origin, "x-gallery-action": "1" }, data: { account: "creator" },
+    });
+    assert.ok(login.ok());
     await page.goto(origin + "/hochladen");
     await page.getByLabel("Website-URL").fill("mein-portfolio.example");
     await page.getByLabel("Website-URL").blur();
