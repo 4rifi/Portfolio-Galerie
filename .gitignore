@@ -5,6 +5,8 @@ next-env.d.ts
 out/
 target/
 .data/
+.data-demo/
+.vercel/
 *.tsbuildinfo
 .env*
 !.env.example

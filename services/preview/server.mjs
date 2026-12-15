@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
@@ -8,6 +9,9 @@ import { prepareLinkedPage } from "./linked-page.mjs";
 
 const ports = servicePorts();
 const port = ports.preview;
+const portfolio = process.env.PORTFOLIO_URL ?? localOrigin(ports.portfolio);
+const key = process.env.GALLERY_SERVICE_KEY ?? "";
+if (key.length < 32) throw new Error("Missing or weak service key.");
 const origin = new URL(process.env.GALLERY_WEBSITE_ORIGIN ?? localOrigin(ports.website));
 const dataRoot = process.env.GALLERY_DATA_DIR ?? resolve(import.meta.dirname, "../../.data");
 const cache = resolve(dataRoot, "previews");
@@ -22,9 +26,11 @@ class PreviewError extends Error {
   }
 }
 
-async function loadSite(id) {
-  const response = await fetch(localOrigin(ports.gateway) + "/api/sites/" + id, {
-    signal: AbortSignal.timeout(4000),
+async function loadSite(id, cookie) {
+  const response = await fetch(new URL("/api/sites/" + id, portfolio), {
+    headers: cookie ? { cookie } : {},
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
   });
   if (response.status === 404) throw new PreviewError(404, "Website not found.");
   if (!response.ok) throw new PreviewError(503, "Website service unavailable.");
@@ -41,8 +47,8 @@ async function save(destination, bytes) {
   }
 }
 
-async function capture(id, destination) {
-  const site = await loadSite(id);
+async function capture(site, destination) {
+  const id = site.siteId;
   const browser = await chromium.launch({
     chromiumSandbox: true,
     timeout: 8000,
@@ -66,11 +72,14 @@ async function capture(id, destination) {
       website = linked.url;
       embeddable = linked.embeddable;
     } else {
-      await context.route("**/*", (route) => {
+      await context.route("**/*", async (route) => {
         const target = new URL(route.request().url());
         const allowed = target.origin === website.origin && target.pathname.startsWith(website.pathname)
           && route.request().method() === "GET";
-        return allowed ? route.continue() : route.abort();
+        if (!allowed) return route.abort();
+        // Keep internal credentials out of the page and never follow an untrusted redirect with them.
+        const response = await route.fetch({ maxRedirects: 0, headers: { "x-gallery-service": key } });
+        return route.fulfill({ response });
       });
     }
     const response = await page.goto(website.href, { waitUntil: "load", timeout: 8000 });
@@ -90,7 +99,8 @@ async function capture(id, destination) {
   }
 }
 
-async function preview(id) {
+async function preview(site) {
+  const id = site.siteId;
   const destination = resolve(cache, id + ".png");
   try {
     const file = await stat(destination);
@@ -111,7 +121,7 @@ async function preview(id) {
   if (existing) return existing;
   if (pending.size >= 6) throw new PreviewError(503, "The preview service is busy.");
 
-  const job = queue.then(() => capture(id, destination)).finally(() => pending.delete(id));
+  const job = queue.then(() => capture(site, destination)).finally(() => pending.delete(id));
   queue = job.catch(() => {});
   pending.set(id, job);
   return job;
@@ -123,6 +133,22 @@ function json(response, status, body) {
 }
 
 const server = createServer(async (request, response) => {
+  const removal = request.url?.match(/^\/internal\/previews\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/);
+  if (request.method === "DELETE" && removal) {
+    const supplied = Buffer.from(request.headers["x-gallery-service"] ?? "");
+    if (supplied.length !== Buffer.byteLength(key) || !timingSafeEqual(supplied, Buffer.from(key))) {
+      return json(response, 404, { detail: "Not found." });
+    }
+    const id = removal[1];
+    try {
+      await pending.get(id)?.catch(() => {});
+      await Promise.all([".png", ".png.json"].map((suffix) => rm(resolve(cache, id + suffix), { force: true })));
+      response.writeHead(204);
+      return response.end();
+    } catch {
+      return json(response, 503, { detail: "Cleanup unavailable." });
+    }
+  }
   if (request.method === "GET" && request.url === "/actuator/health") {
     return json(response, 200, { status: "UP" });
   }
@@ -133,12 +159,13 @@ const server = createServer(async (request, response) => {
   }
 
   try {
-    const { bytes, info } = await preview(match[1]);
+    const site = await loadSite(match[1], request.headers.cookie);
+    const { bytes, info } = await preview(site);
     if (match[2] === "json") return json(response, 200, info);
     response.writeHead(200, {
       "content-type": "image/png",
       "content-length": bytes.length,
-      "cache-control": info.linked ? "private, max-age=300" : "public, max-age=86400",
+      "cache-control": "private, no-store",
       "x-content-type-options": "nosniff",
     });
     response.end(bytes);

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +46,13 @@ class WebsiteController {
         URI url = WebsiteLinks.parse(input.url());
         UUID id = links.save(url);
         return ResponseEntity.created(URI.create("/api/sites/" + id)).body(new Site(id, url, true));
+    }
+
+    @DeleteMapping("/internal/sites/{id}")
+    ResponseEntity<Void> delete(@PathVariable UUID id) throws IOException {
+        archives.delete(id);
+        links.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/api/sites/{id}")
@@ -98,7 +106,7 @@ class WebsiteController {
             .header("X-Content-Type-Options", "nosniff")
             .header("Referrer-Policy", "no-referrer")
             .header(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "*")
-            .header(HttpHeaders.CACHE_CONTROL, "public, max-age=31536000, immutable")
+            .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
             .body(new FileSystemResource(target));
     }
 

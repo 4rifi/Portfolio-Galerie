@@ -6,9 +6,20 @@ import examples from "../examples/catalog.json" with { type: "json" };
 import { localOrigin, servicePorts } from "../services/ports.mjs";
 
 const gateway = localOrigin(servicePorts().gateway);
+const login = await fetch(gateway + "/api/auth/demo", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: gateway, "x-gallery-action": "1" },
+  body: JSON.stringify({ account: "creator" }),
+});
+if (!login.ok) throw new Error("Start the gallery with --demo-auth to seed examples.");
+const cookie = login.headers.get("set-cookie").split(";")[0];
 
 async function request(path, options) {
-  const response = await fetch(gateway + path, { ...options, signal: AbortSignal.timeout(20_000) });
+  const response = await fetch(gateway + path, {
+    ...options,
+    headers: { ...options?.headers, origin: gateway, "x-gallery-action": "1", cookie },
+    signal: AbortSignal.timeout(20_000),
+  });
   if (!response.ok) {
     throw new Error(path + " returned " + response.status + ". Start the gallery before seeding.");
   }

@@ -18,5 +18,7 @@ eureka:
     service-url:
       defaultZone: http://127.0.0.1:3216/eureka/
 gallery:
+  portfolio-url: ${PORTFOLIO_URL:http://127.0.0.1:3212}
+  service-key: ${GALLERY_SERVICE_KEY}
   root: ${GALLERY_DATA_DIR:../../.data}/sites
   website-origin: ${GALLERY_WEBSITE_ORIGIN:http://127.0.0.1:3213}

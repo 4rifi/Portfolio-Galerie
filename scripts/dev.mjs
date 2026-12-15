@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, resolve } from "node:path";
@@ -11,18 +12,32 @@ const frontend = resolve(project, "frontend");
 const next = resolve(project, "node_modules/next/dist/bin/next");
 const production = process.argv.includes("--production");
 const review = process.argv.includes("--review");
+const demo = process.argv.includes("--demo-auth");
 const portOverride = process.argv.find((arg) => arg.startsWith("--port="))?.slice(7);
 const ports = servicePorts(portOverride ?? (review ? 3220 : undefined));
 const reviewData = review ? await mkdtemp(resolve(tmpdir(), "gallery-review-")) : null;
 const environment = {
   ...process.env,
-  GALLERY_DATA_DIR: reviewData ?? process.env.GALLERY_DATA_DIR ?? resolve(project, ".data"),
+  GALLERY_DATA_DIR: reviewData ?? process.env.GALLERY_DATA_DIR ?? resolve(project, demo ? ".data-demo" : ".data"),
+  GALLERY_SERVICE_KEY: process.env.GALLERY_SERVICE_KEY ?? randomBytes(32).toString("hex"),
+  GALLERY_AUTH_MODE: review || demo ? "demo" : process.env.GALLERY_AUTH_MODE ?? "github",
+  PORTFOLIO_URL: localOrigin(ports.portfolio),
+  PREVIEW_URL: localOrigin(ports.preview),
+  WEBSITE_URL: localOrigin(ports.website),
   GALLERY_PORT: String(ports.gateway),
   GALLERY_WEBSITE_ORIGIN: review ? localOrigin(ports.website) : process.env.GALLERY_WEBSITE_ORIGIN ?? localOrigin(ports.website),
   GALLERY_REVIEW: review ? "1" : "0",
   GALLERY_DEMO: "0",
   NEXT_TELEMETRY_DISABLED: "1",
 };
+if (review || demo) {
+  // A local role switcher must never point at a real account database.
+  for (const variable of ["GALLERY_JDBC_URL", "GALLERY_DB_USER", "GALLERY_DB_PASSWORD", "GITHUB_CLIENT_SECRET", "GITHUB_CLIENT_ID"]) {
+    delete environment[variable];
+  }
+  environment.GALLERY_PUBLIC_ORIGIN = localOrigin(ports.gateway);
+  environment.GALLERY_FOLDERS_ENABLED = "true";
+}
 const children = new Set();
 let stopping = false;
 let discovery;
@@ -131,15 +146,17 @@ try {
   await waitForHealth(ports.gateway, "/");
   console.log("Gallery: " + localOrigin(ports.gateway) + "/");
   console.log("Monitoring: " + localOrigin(ports.monitoring) + "/monitor");
-  if (review) {
+  if (review || (demo && (await (await fetch(localOrigin(ports.gateway) + "/api/portfolios")).json()).length === 0)) {
     if (await exitCode(launch(process.execPath, ["scripts/seed.mjs"]))) throw new Error("Could not load examples.");
+  }
+  if (review) {
     const { captureReview } = await import("./review-gallery.mjs");
     await captureReview(localOrigin(ports.gateway), process.argv.find((arg) => arg.startsWith("--check-url="))?.slice(12));
     await stop(0);
   }
 } catch (error) {
   if (!stopping) {
-    console.error(error.message);
+  console.error(error.stack ?? error.message);
     await stop(1);
   }
 }

@@ -57,6 +57,10 @@ class WebsiteLinks {
         }
     }
 
+    void delete(UUID id) throws IOException {
+        Files.deleteIfExists(links.resolve(id.toString()));
+    }
+
     Optional<URI> find(UUID id) throws IOException {
         Path path = links.resolve(id.toString());
         return Files.isRegularFile(path) ? Optional.of(parse(Files.readString(path))) : Optional.empty();

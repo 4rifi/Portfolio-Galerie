@@ -34,7 +34,7 @@ async function registerSite(source: URL | WebsiteFolder | null) {
   const body = linked ? JSON.stringify({ url: source.href }) : await prepareWebsiteUpload(source);
   const response = await fetch("/api/sites", {
     method: "POST",
-    headers: linked ? { "content-type": "application/json" } : undefined,
+    headers: { "x-gallery-action": "1", ...(linked && { "content-type": "application/json" }) },
     body,
     signal: AbortSignal.timeout(20_000),
   });
@@ -120,7 +120,7 @@ export function UploadForm() {
 
       const response = await fetch("/api/portfolios", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "x-gallery-action": "1", "content-type": "application/json" },
         body: JSON.stringify({
           siteId: site.siteId,
           title: title.trim() || preview?.title || url?.hostname.slice(0, 80),

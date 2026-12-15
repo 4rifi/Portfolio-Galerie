@@ -47,6 +47,14 @@ class ArchiveStore {
         }
     }
 
+    void delete(UUID id) throws IOException {
+        Path location = directory.resolve(id.toString());
+        if (Files.notExists(location)) return;
+        try (var paths = Files.walk(location)) {
+            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
+        }
+    }
+
     Path site(UUID siteId) {
         Path path = directory.resolve(siteId.toString());
         if (!Files.isDirectory(path)) {
