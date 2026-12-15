@@ -8,8 +8,13 @@ const designs = [
   ["07-url", "Website per URL", "Eine öffentliche Adresse genügt. Du kannst das Bild vor dem Veröffentlichen prüfen und den Titel automatisch übernehmen."],
   ["08-ordner", "Eigener Export", "Du kannst einen statischen Ordner auswählen, auch wenn deine Website noch keine eigene Adresse hat. Die Galerie zeigt dir vorab das gerenderte Bild."],
   ["09-mobil", "Mobiler Einstieg", "Auf kleinen Bildschirmen folgt die Galeriewand direkt unter den zwei Hauptaktionen."],
-  ["10-mobil-galerie", "Mobile Galerie", "Die Websites stehen untereinander. Suche, Merkliste und Hinzufügen bleiben über drei Symbole erreichbar."],
+  ["10-mobil-galerie", "Mobile Galerie", "Die Websites stehen untereinander. Suche, Merkliste, Konto und Hinzufügen sind über die Symbole erreichbar."],
   ["11-mobil-url", "Mobile Eingabe", "Am Handy sitzt die Vorschau direkt unter der URL. Die restlichen Links und der Prompt lassen sich bei Bedarf aufklappen."],
+  ["12-konto", "Lokale Testkonten", "Wechsle lokal zwischen drei Konten. Die Online-Version verwendet GitHub."],
+  ["13-verwaltung", "Verwaltung", "Als Owner siehst du alle Websites. Mitglieder sehen nur ihre eigenen Einträge."],
+  ["14-mobil-verwaltung", "Mobile Verwaltung", "Auf dem Handy liegen die Aktionen direkt unter der jeweiligen Website."],
+  ["15-entfernen", "Entfernen bestätigen", "Vor dem Entfernen siehst du, welche Website betroffen ist und wie lange sie im Papierkorb bleibt."],
+  ["16-papierkorb", "Papierkorb", "Du kannst entfernte Websites sieben Tage lang wiederherstellen. Bei moderierten Websites braucht es danach noch die Freigabe."],
 ];
 
 const find = (id) => document.getElementById(id);

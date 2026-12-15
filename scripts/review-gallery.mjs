@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { checkAccess } from "./check-access.mjs";
+import { checkDashboard } from "./check-dashboard.mjs";
 import examples from "../examples/catalog.json" with { type: "json" };
 
 const output = resolve(import.meta.dirname, "../frontend/public/studio/images");
@@ -123,6 +124,8 @@ export async function captureReview(origin, checkUrl) {
     await page.goto(origin + "/hochladen");
     await page.getByLabel("Website-URL").waitFor();
     await shot("11-mobil-url", true);
+    await checkDashboard(page, origin, "Orbit Studio", shot);
+    await page.setViewportSize(mobile);
     await page.goto(origin + "/studio/index.html");
     await page.getByRole("heading", { name: "Galeriewand" }).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));

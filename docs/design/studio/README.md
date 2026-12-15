@@ -66,6 +66,20 @@ Auf dem Handy steht die Wand unter dem Titel. Die Galerie zeigt eine Website pro
 | --- | --- | --- |
 | ![Mobile Startseite](../../../frontend/public/studio/images/09-mobil.jpg) | ![Mobile Galerie](../../../frontend/public/studio/images/10-mobil-galerie.jpg) | ![Mobiles Formular](../../../frontend/public/studio/images/11-mobil-url.jpg) |
 
+## 12 bis 16 · Konto und Verwaltung
+
+Im lokalen Testmodus gibt es drei Konten. Wähle **Creator**, um die Beispiele zu bearbeiten, oder **Owner**, um alle Websites und Konten zu verwalten. Über **Abmelden** wechselst du zurück zur Auswahl. In der Online-Konfiguration übernimmt GitHub die Anmeldung.
+
+| 12 · Anmeldung in der lokalen Demo | 13 · Verwaltung als Owner |
+| --- | --- |
+| ![Lokale Konten wechseln](../../../frontend/public/studio/images/12-konto.jpg) | ![Verwaltung der Websites](../../../frontend/public/studio/images/13-verwaltung.jpg) |
+
+| 14 · Mobile Verwaltung | 15 · Entfernen bestätigen | 16 · Papierkorb |
+| --- | --- | --- |
+| ![Alle Einträge auf dem Handy](../../../frontend/public/studio/images/14-mobil-verwaltung.jpg) | ![Bestätigung vor dem Entfernen](../../../frontend/public/studio/images/15-entfernen.jpg) | ![Wiederherstellung innerhalb von sieben Tagen](../../../frontend/public/studio/images/16-papierkorb.jpg) |
+
+**Zum Ausprobieren** – Blende eine Website aus. Die Vorschau verschwindet sofort aus der Galerie. Gib sie wieder frei oder verschiebe sie in den Papierkorb. Ein von einem Owner entfernter fremder Eintrag bleibt nach der Wiederherstellung bis zur Freigabe ausgeblendet.
+
 ## Bilder neu erzeugen
 
 Mit `npm run start -- --review` startet ein eigener Stack auf den Ports 3220 bis 3226. Er verwendet ein temporäres Datenverzeichnis, veröffentlicht die mitgelieferten Beispiele, nimmt die Screenshots mit Chromium auf und beendet sich wieder. Der Lauf aktualisiert die Bilder im Repo. Deine Galerie in `.data/` bleibt erhalten.
