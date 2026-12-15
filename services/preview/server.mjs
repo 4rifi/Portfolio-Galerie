@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { localStorage, privateStorage } from "./storage.mjs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { registerService } from "../register.mjs";
@@ -8,14 +8,18 @@ import { localOrigin, servicePorts } from "../ports.mjs";
 import { prepareLinkedPage } from "./linked-page.mjs";
 
 const ports = servicePorts();
-const port = ports.preview;
+const cloud = process.env.GALLERY_CLOUD === "1" || !!process.env.VERCEL;
+if (cloud && (!process.env.PORTFOLIO_URL || !process.env.BLOB_READ_WRITE_TOKEN)) {
+  throw new Error("Configure the portfolio binding and a private Blob store.");
+}
+const port = cloud ? Number(process.env.PORT ?? 80) : ports.preview;
+const host = cloud ? "0.0.0.0" : "127.0.0.1";
 const portfolio = process.env.PORTFOLIO_URL ?? localOrigin(ports.portfolio);
 const key = process.env.GALLERY_SERVICE_KEY ?? "";
 if (key.length < 32) throw new Error("Missing or weak service key.");
 const origin = new URL(process.env.GALLERY_WEBSITE_ORIGIN ?? localOrigin(ports.website));
 const dataRoot = process.env.GALLERY_DATA_DIR ?? resolve(import.meta.dirname, "../../.data");
-const cache = resolve(dataRoot, "previews");
-await mkdir(cache, { recursive: true });
+const storage = cloud ? privateStorage(await import("@vercel/blob")) : await localStorage(dataRoot);
 const pending = new Map();
 let queue = Promise.resolve();
 
@@ -27,30 +31,25 @@ class PreviewError extends Error {
 }
 
 async function loadSite(id, cookie) {
-  const response = await fetch(new URL("/api/sites/" + id, portfolio), {
+  const response = await fetch(new URL("api/sites/" + id, portfolio.endsWith("/") ? portfolio : portfolio + "/"), {
     headers: cookie ? { cookie } : {},
     redirect: "error",
     signal: AbortSignal.timeout(10000),
   });
   if (response.status === 404) throw new PreviewError(404, "Website not found.");
   if (!response.ok) throw new PreviewError(503, "Website service unavailable.");
-  return response.json();
+  const site = await response.json();
+  if (site.siteId !== id || (cloud && !site.linked)) throw new PreviewError(404, "Website not found.");
+  return site;
 }
 
-async function save(destination, bytes) {
-  const temporary = destination + ".tmp";
-  try {
-    await writeFile(temporary, bytes);
-    await rename(temporary, destination);
-  } finally {
-    await rm(temporary, { force: true });
-  }
-}
-
-async function capture(site, destination) {
+async function capture(site) {
   const id = site.siteId;
   const browser = await chromium.launch({
     chromiumSandbox: true,
+    // Chromium never needs the service key, Blob credentials or any OAuth secrets.
+    env: Object.fromEntries(["HOME", "LANG", "PATH", "TMPDIR", "LD_LIBRARY_PATH", "FONTCONFIG_PATH"]
+      .filter((name) => process.env[name]).map((name) => [name, process.env[name]])),
     timeout: 8000,
     // Linked websites must use the checked reader, even for requests outside Playwright routing.
     proxy: site.linked ? { server: "http://127.0.0.1:9", bypass: "<-loopback>" } : undefined,
@@ -89,8 +88,7 @@ async function capture(site, destination) {
     }
     const info = { title: (await page.title()).trim().slice(0, 80), embeddable, linked: site.linked };
     const bytes = await page.screenshot({ animations: "disabled", timeout: 6000 });
-    await save(destination + ".json", JSON.stringify(info));
-    await save(destination, bytes);
+    await storage.write(id, { info, bytes });
     return { bytes, info };
   } finally {
     clearTimeout(deadline);
@@ -101,27 +99,14 @@ async function capture(site, destination) {
 
 async function preview(site) {
   const id = site.siteId;
-  const destination = resolve(cache, id + ".png");
-  try {
-    const file = await stat(destination);
-    const metadata = await readFile(destination + ".json", "utf8").catch((error) => {
-      if (error.code !== "ENOENT") throw error;
-      // Pre-link caches contain screenshots of local folders only.
-      return null;
-    });
-    const info = metadata ? JSON.parse(metadata) : { title: "", embeddable: true, linked: false };
-    if (!info.linked || Date.now() - file.mtimeMs < 86_400_000) {
-      return { bytes: await readFile(destination), info };
-    }
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
+  const cached = await storage.read(id);
+  if (cached) return cached;
 
   const existing = pending.get(id);
   if (existing) return existing;
   if (pending.size >= 6) throw new PreviewError(503, "The preview service is busy.");
 
-  const job = queue.then(() => capture(site, destination)).finally(() => pending.delete(id));
+  const job = queue.then(() => capture(site)).finally(() => pending.delete(id));
   queue = job.catch(() => {});
   pending.set(id, job);
   return job;
@@ -142,7 +127,7 @@ const server = createServer(async (request, response) => {
     const id = removal[1];
     try {
       await pending.get(id)?.catch(() => {});
-      await Promise.all([".png", ".png.json"].map((suffix) => rm(resolve(cache, id + suffix), { force: true })));
+      await storage.remove(id);
       response.writeHead(204);
       return response.end();
     } catch {
@@ -177,9 +162,9 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log("Preview service at http://127.0.0.1:" + port);
-  const deregister = registerService("preview", port);
+server.listen(port, host, () => {
+  console.log("Preview service at http://" + host + ":" + port);
+  const deregister = cloud ? () => {} : registerService("preview", port);
   function stop() {
     server.close();
     void deregister();
