@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Bookmark, Grid2X2, Grid3X3, Plus, Search, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Grid2X2, Grid3X3, Plus, Search, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkButton, useBookmarks } from "./bookmarks";
@@ -28,7 +28,7 @@ function PortfolioCard({ portfolio }: Readonly<{ portfolio: Portfolio }>) {
   );
 }
 
-export function Gallery({ demoPortfolios }: Readonly<{ demoPortfolios?: Portfolio[] }>) {
+export function Gallery({ demoPortfolios, monitoring }: Readonly<{ demoPortfolios?: Portfolio[]; monitoring: boolean }>) {
   const demo = demoPortfolios !== undefined;
   const { result, retry } = usePortfolioData("/api/portfolios", demoPortfolios);
   const [query, setQuery] = useState("");
@@ -100,6 +100,11 @@ export function Gallery({ demoPortfolios }: Readonly<{ demoPortfolios?: Portfoli
             onClick={() => setSavedOnly(!savedOnly)}><Bookmark size={18} fill={savedOnly ? "currentColor" : "none"} /></button>
           <button type="button" className="icon-button grid-toggle" aria-label={gridLabel} title={gridLabel}
             onClick={() => setCompact(!compact)}>{compact ? <Grid2X2 size={18} /> : <Grid3X3 size={18} />}</button>
+          {!demo && (
+            <Link className="icon-button account-link" href="/admin" aria-label="Konto und Verwaltung" title="Konto und Verwaltung">
+              <UserRound size={18} />
+            </Link>
+          )}
           <Link className="button button-primary add-site" href="/hochladen" aria-label="Website hinzufügen">
             <Plus size={17} /><span>Website hinzufügen</span>
           </Link>
@@ -155,9 +160,10 @@ export function Gallery({ demoPortfolios }: Readonly<{ demoPortfolios?: Portfoli
         )}
       </main>
       <footer className="shell footer">
+        {!demo && monitoring && <a href="/monitor">Dienststatus <ArrowUpRight /></a>}
         {demo
           ? <a href="https://github.com/4rifi/Portfolio-Galerie#lokal-starten">Vollversion lokal starten <ArrowUpRight /></a>
-          : <a href="/monitor">Dienststatus <ArrowUpRight /></a>}
+          : <Link href="/admin">Konto und Verwaltung <ArrowUpRight /></Link>}
       </footer>
     </>
   );

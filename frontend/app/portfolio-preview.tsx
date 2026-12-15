@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Copy, Globe, Image as Picture, Link2, Monitor, Smartphone } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Copy, Globe, Image as Picture, Link2, Monitor, Settings2, Smartphone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -105,6 +105,11 @@ export function PortfolioPreview({ portfolio }: Readonly<{ portfolio: Portfolio 
         )}
       </div>
       <ul className="preview-actions" aria-label="Projektlinks und Design-Prompt">
+        {portfolio.canManage && (
+          <li><Link className="button button-secondary" href={"/admin#entry-" + portfolio.slug}>
+            <Settings2 size={16} /> Eintrag verwalten
+          </Link></li>
+        )}
         <li><button className="button button-secondary" type="button" onClick={() => void copy("link")}>
           <Link2 size={16} /> Galerielink kopieren
         </button></li>

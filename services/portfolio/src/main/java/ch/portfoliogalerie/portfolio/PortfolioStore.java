@@ -91,6 +91,11 @@ class PortfolioStore implements ApplicationRunner {
             .stream().findFirst().orElseThrow(PortfolioStore::missing);
     }
 
+    boolean isCreator(Accounts.User actor, UUID id) {
+        return db.queryForObject("SELECT COUNT(*) FROM gallery_sites WHERE site_id = ? AND user_id = ?",
+            Integer.class, id, actor.id()) == 1;
+    }
+
     void register(Accounts.User actor, Site site) {
         Instant now = Instant.now();
         db.update("""

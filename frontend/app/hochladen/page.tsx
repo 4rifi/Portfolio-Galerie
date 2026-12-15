@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { GalleryHeader } from "../gallery-header";
-import { UploadForm } from "../upload-form";
+import { AccountPage } from "../account";
 
 export const metadata = { title: "Website hinzufügen | Portfolio-Galerie" };
 
@@ -20,7 +20,7 @@ export default function UploadPage() {
               Vollversion lokal starten <ArrowUpRight size={16} />
             </a>
           </div>
-        ) : <UploadForm />}
+        ) : <AccountPage target="upload" />}
       </main>
     </>
   );

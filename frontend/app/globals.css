@@ -236,6 +236,7 @@ ul { padding: 0; list-style: none; }
 .footer { padding-block: 18px; border-top: 1px solid var(--line); text-align: right; }
 .footer a { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; color: var(--muted); }
 .footer svg { width: 14px; height: 14px; }
+.footer a + a { margin-left: 22px; }
 
 /* Submission */
 .upload-page { max-width: 1240px; padding-block: clamp(32px, 4.2vw, 70px) 80px; }
@@ -257,8 +258,8 @@ ul { padding: 0; list-style: none; }
 .source-switch svg, .form-actions svg, .draft-caption svg { width: 17px; height: 17px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
 .form-full { grid-column: 1/-1; }
-.submission-fields label { display: grid; gap: 7px; font-size: 13px; font-weight: 570; }
-.submission-fields input:not([type="file"]), textarea {
+:is(.submission-fields, .management-dialog) label { display: grid; gap: 7px; font-size: 13px; font-weight: 570; }
+:is(.submission-fields, .management-dialog) input:not([type="file"]), textarea {
   padding: 12px 13px;
   width: 100%;
   min-width: 0;

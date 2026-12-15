@@ -5,6 +5,7 @@ export interface SiteUpload {
 }
 
 export interface Portfolio extends SiteUpload {
+  canManage?: boolean;
   slug: string;
   title: string;
   description: string;

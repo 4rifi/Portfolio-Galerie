@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
+import "./management.css";
 
 export const metadata: Metadata = {
   title: "Portfolio-Galerie",

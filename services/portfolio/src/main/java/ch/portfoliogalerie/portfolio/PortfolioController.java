@@ -1,5 +1,6 @@
 package ch.portfoliogalerie.portfolio;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ class PortfolioController {
     record Action(String action) {}
     record Block(Boolean blocked) {}
     record Dashboard(List<PortfolioStore.Entry> entries, List<Accounts.Member> members) {}
+    record Detail(@JsonUnwrapped Portfolio portfolio, boolean canManage) {}
 
     private final PortfolioStore store;
     private final Accounts accounts;
@@ -32,8 +34,10 @@ class PortfolioController {
     }
 
     @GetMapping("/portfolios/{slug}")
-    Portfolio detail(@PathVariable String slug) {
-        return store.detail(slug);
+    Detail detail(HttpServletRequest request, @PathVariable String slug) {
+        Portfolio portfolio = store.detail(slug);
+        var actor = accounts.current(request);
+        return new Detail(portfolio, actor != null && (actor.owner() || store.isCreator(actor, portfolio.siteId())));
     }
 
     @PostMapping("/portfolios")

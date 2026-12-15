@@ -1,0 +1,130 @@
+/* Account and gallery management */
+.management { max-width: 1240px; padding-block: clamp(42px, 5.4vw, 96px) 84px; }
+.management h1, .sign-in h2 {
+  font-size: clamp(40px, 5.4vw, 80px);
+  font-weight: 550;
+  line-height: 1.05;
+  letter-spacing: -.073em;
+}
+.eyebrow { display: block; margin-bottom: 16px; font-size: 12px; line-height: 1.4; font-weight: 530; color: var(--muted); }
+.sign-in { display: grid; grid-template-columns: 1fr minmax(320px, .84fr); align-items: center; gap: 9%; }
+.management .sign-in { max-width: 1040px; margin: clamp(50px, 12vh, 172px) auto; }
+.sign-in-copy p { max-width: 370px; color: var(--muted); font-size: 16px; margin-top: 20px; }
+.sign-in h2 { font-size: clamp(30px, 4vw, 46px); }
+.upload-page .sign-in { padding-top: 42px; border-top: 1px solid var(--line); }
+.sign-in-options { display: grid; }
+.sign-in-options .button { justify-content: space-between; min-height: 56px; }
+.sign-in-options .form-error { margin-top: 20px; }
+.account-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  padding: 22px 14px;
+}
+.account-choice:last-of-type { border-bottom: 1px solid var(--line); }
+.account-choice strong { display: block; font-weight: 560; font-size: 22px; letter-spacing: -.05em; }
+.account-choice small, .row-description :is(span:not(.managed-title), small), .row-actions span { display: block; color: var(--muted); font-size: 13px; }
+.account-choice svg { transition: transform .18s ease; }
+.account-return { margin: 26px 0 0 -10px; }
+.management-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.management-actions, .row-actions { display: flex; align-items: center; gap: 6px; }
+.management-actions { gap: 12px; margin-bottom: 3px; }
+.management-body { margin-top: clamp(34px, 4.3vw, 70px); }
+.management-tabs { display: flex; align-items: center; gap: 32px; border-bottom: 1px solid var(--line); }
+.management-tabs button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 14px 0;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 510;
+}
+.management-tabs button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+.management-tabs span { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.management-status { display: flex; gap: 8px; align-items: center; padding: 14px; font-size: 14px; background: var(--surface); overflow-wrap: anywhere; }
+.management-row, .member-row {
+  display: grid;
+  grid-template-columns: clamp(108px, 11vw, 160px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 2.1vw, 34px);
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 24px;
+}
+.management-row:target { outline: 1px solid var(--ink); outline-offset: 4px; }
+.member-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+.managed-picture { display: block; }
+.managed-picture .portfolio-thumbnail { border: 1px solid var(--line); }
+.managed-picture .thumbnail-placeholder { padding: 6px; }
+.managed-picture .thumbnail-placeholder strong { font-size: 13px; }
+.managed-picture .thumbnail-placeholder span { display: none; }
+.managed-placeholder { display: grid; aspect-ratio: 16/10; place-items: center; background: var(--surface); color: var(--muted); }
+.row-description { min-width: 0; overflow-wrap: anywhere; }
+.row-description strong { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.2; letter-spacing: -.045em; font-weight: 580; }
+.managed-title { display: inline-flex; max-width: 100%; gap: 8px; align-items: center; margin-bottom: 6px; }
+.managed-title svg { color: var(--muted); }
+.management-dialog {
+  width: min(100% - 32px, 530px);
+  max-width: none;
+  max-height: calc(100dvh - 42px);
+  padding: 0;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+.management-dialog::backdrop { background: #1117; }
+body:has(.management-dialog[open]) { overflow: hidden; }
+.management-dialog form { display: grid; gap: 24px; padding: clamp(18px, 3vw, 32px); }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-heading h2 { font-size: clamp(24px, 3.3vw, 34px); font-weight: 560; line-height: 1.1; letter-spacing: -.065em; }
+.dialog-heading .icon-button { margin-right: -9px; }
+.dialog-hint strong { display: block; margin-bottom: 4px; font-weight: 580; overflow-wrap: anywhere; }
+.dialog-hint p { color: var(--muted); }
+.management-dialog .form-actions { padding-top: 18px; border-top: 1px solid var(--line); }
+.management-dialog .form-actions .button-primary { min-height: 44px; }
+@media (hover: hover) {
+  .account-choice:hover { background: var(--surface); }
+  .account-choice:hover svg { transform: translate(3px, -3px); }
+  .managed-title[href]:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .management-tabs button:hover { color: var(--ink); border-color: #999; }
+  .management-row:has(.managed-picture:hover, .managed-title:hover, :focus-visible) img { filter: none; }
+  a.icon-button:hover { translate: 0 -2px; }
+}
+@media (max-width: 850px) {
+  .management-head { align-items: start; flex-direction: column; }
+  .management-actions { margin: 0; width: 100%; justify-content: space-between; flex-direction: row-reverse; }
+  .management-actions .button-quiet { margin-right: -10px; }
+  .management-row { grid-template-columns: 126px minmax(0, 1fr); gap: 12px 18px; }
+  .row-actions { grid-column: 1/-1; margin-inline: -10px; }
+  .row-actions .icon-button { margin-left: auto; }
+  .row-actions .button-secondary, .row-actions span { margin-left: 10px; }
+  .management .sign-in { margin-block: 28px; }
+  .sign-in { grid-template-columns: 1fr; gap: 42px; }
+}
+@media (max-width: 540px) {
+  .management-tabs { gap: 0; justify-content: space-between; }
+  .management-tabs button { font-size: 13px; gap: 4px; padding-block: 10px; }
+  .management-row { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; padding: 16px 0 8px; }
+  .row-description :is(span:not(.managed-title), small) { font-size: 12px; }
+  .management-actions { gap: 6px; }
+  .management-actions .button { padding-inline: 10px; }
+  .management-actions .button-quiet svg { display: none; }
+  .row-actions { gap: 0; }
+  .management-dialog input { font-size: 16px; }
+}
+@media (max-width: 430px) {
+  .header-inner:has(.account-link) .wordmark { font-size: 0; gap: 0; }
+}
+@media (max-width: 385px) {
+  .management-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .management-tabs button { justify-content: space-between; padding: 10px; border-bottom: 1px solid var(--line); }
+  .management-tabs button[aria-pressed="true"] { background: var(--surface); }
+  .management-dialog .form-actions .button { width: 100%; }
+}

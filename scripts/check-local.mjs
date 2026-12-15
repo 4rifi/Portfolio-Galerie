@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { checkAccess } from "./check-access.mjs";
+import { checkDashboard } from "./check-dashboard.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const galleryUrl = "http://127.0.0.1:3210";
@@ -246,6 +247,7 @@ try {
   await checkRenderedPreview(page, title, detailUrl);
   await checkAccess(galleryUrl, (await (await request(listUrl)).json())[0]);
   await signIn();
+  await checkDashboard(page, galleryUrl, title);
   await page.goto(galleryUrl);
   const wall = page.getByRole("group", { name: "Galeriewand" });
   const wallPreview = previewLink(wall, title);

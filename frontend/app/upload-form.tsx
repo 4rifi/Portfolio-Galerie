@@ -48,7 +48,7 @@ async function registerSite(source: URL | WebsiteFolder | null) {
   return await response.json() as SiteUpload;
 }
 
-export function UploadForm() {
+export function UploadForm({ foldersEnabled }: Readonly<{ foldersEnabled: boolean }>) {
   const router = useRouter();
   const [source, setSource] = useState<Source>("url");
   const [address, setAddress] = useState("");
@@ -154,10 +154,10 @@ export function UploadForm() {
     <form className="upload-form" aria-busy={!!busy} onSubmit={(event) => void submit(event)}>
       <fieldset className="submission-fields" disabled={!!busy} aria-label="Website und Projektdetails">
         <div className="form-source">
-          <div className="source-switch" role="group" aria-label="Quelle der Website">
+          {foldersEnabled && <div className="source-switch" role="group" aria-label="Quelle der Website">
             <button type="button" aria-pressed={linked} onClick={() => changeSource("url")}><Link2 /> URL</button>
             <button type="button" aria-pressed={!linked} onClick={() => changeSource("folder")}><Folder /> Ordner</button>
-          </div>
+          </div>}
           {linked ? (
             <label className="address-field">Website-URL
               <input type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false}
