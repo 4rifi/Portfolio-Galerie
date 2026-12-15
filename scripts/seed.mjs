@@ -50,4 +50,7 @@ try {
   }
 } finally {
   await rm(workspace, { recursive: true, force: true });
+  await fetch(gateway + "/api/auth/logout", {
+    method: "POST", headers: { cookie, origin: gateway, "x-gallery-action": "1" },
+  });
 }

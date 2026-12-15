@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, resolve } from "node:path";
@@ -18,7 +19,7 @@ const ports = servicePorts(portOverride ?? (review ? 3220 : undefined));
 const reviewData = review ? await mkdtemp(resolve(tmpdir(), "gallery-review-")) : null;
 const environment = {
   ...process.env,
-  GALLERY_DATA_DIR: reviewData ?? process.env.GALLERY_DATA_DIR ?? resolve(project, demo ? ".data-demo" : ".data"),
+  GALLERY_DATA_DIR: reviewData ?? (demo ? resolve(project, ".data-demo") : process.env.GALLERY_DATA_DIR ?? resolve(project, ".data")),
   GALLERY_SERVICE_KEY: process.env.GALLERY_SERVICE_KEY ?? randomBytes(32).toString("hex"),
   GALLERY_AUTH_MODE: review || demo ? "demo" : process.env.GALLERY_AUTH_MODE ?? "github",
   PORTFOLIO_URL: localOrigin(ports.portfolio),
@@ -30,14 +31,16 @@ const environment = {
   GALLERY_DEMO: "0",
   NEXT_TELEMETRY_DISABLED: "1",
 };
-if (review || demo) {
+if (environment.GALLERY_AUTH_MODE === "demo") {
   // A local role switcher must never point at a real account database.
   for (const variable of ["GALLERY_JDBC_URL", "GALLERY_DB_USER", "GALLERY_DB_PASSWORD", "GITHUB_CLIENT_SECRET", "GITHUB_CLIENT_ID"]) {
     delete environment[variable];
   }
   environment.GALLERY_PUBLIC_ORIGIN = localOrigin(ports.gateway);
+  environment.GALLERY_WEBSITE_ORIGIN = localOrigin(ports.website);
   environment.GALLERY_FOLDERS_ENABLED = "true";
 }
+const seed = review || (demo && !existsSync(resolve(environment.GALLERY_DATA_DIR, "gallery.mv.db")));
 const children = new Set();
 let stopping = false;
 let discovery;
@@ -146,7 +149,7 @@ try {
   await waitForHealth(ports.gateway, "/");
   console.log("Gallery: " + localOrigin(ports.gateway) + "/");
   console.log("Monitoring: " + localOrigin(ports.monitoring) + "/monitor");
-  if (review || (demo && (await (await fetch(localOrigin(ports.gateway) + "/api/portfolios")).json()).length === 0)) {
+  if (seed) {
     if (await exitCode(launch(process.execPath, ["scripts/seed.mjs"]))) throw new Error("Could not load examples.");
   }
   if (review) {
@@ -156,7 +159,7 @@ try {
   }
 } catch (error) {
   if (!stopping) {
-  console.error(error.stack ?? error.message);
+    console.error(error.stack ?? error.message);
     await stop(1);
   }
 }
