@@ -4,6 +4,16 @@ server:
 spring:
   application:
     name: portfolio
+  datasource:
+    url: ${GALLERY_JDBC_URL:jdbc:h2:file:${GALLERY_DATA_DIR:../../.data}/gallery;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}
+    username: ${GALLERY_DB_USER:sa}
+    password: ${GALLERY_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+  sql:
+    init:
+      mode: always
   mvc:
     problemdetails:
       enabled: true
@@ -20,4 +30,14 @@ eureka:
 gallery:
   root: ${GALLERY_DATA_DIR:../../.data}/portfolios
   gateway-url: http://127.0.0.1:3210
+  site-service: ${WEBSITE_URL:${gallery.gateway-url}}
+  preview-service: ${PREVIEW_URL:${gallery.gateway-url}}
+  public-origin: ${GALLERY_PUBLIC_ORIGIN:${gallery.gateway-url}}
+  service-key: ${GALLERY_SERVICE_KEY}
+  auth-mode: ${GALLERY_AUTH_MODE:github}
+  owner-ids: ${GALLERY_OWNER_IDS:}
+  github-id: ${GITHUB_CLIENT_ID:}
+  github-secret: ${GITHUB_CLIENT_SECRET:}
+  folders-enabled: ${GALLERY_FOLDERS_ENABLED:true}
+  import-legacy: ${GALLERY_IMPORT_LEGACY:true}
   website-origin: ${GALLERY_WEBSITE_ORIGIN:http://127.0.0.1:3213}
