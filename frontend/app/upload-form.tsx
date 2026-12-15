@@ -39,6 +39,8 @@ async function registerSite(source: URL | WebsiteFolder | null) {
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) {
+    if (response.status === 429) throw new Error("Dein Limit für neue URLs innerhalb von 24 Stunden ist erreicht. Versuche es später erneut.");
+    if (response.status === 401) throw new Error("Deine Sitzung ist abgelaufen. Melde dich erneut an.");
     if (response.status === 400 || response.status === 413) {
       throw new Error(linked ? "Diese Adresse ist nicht zulässig. Verwende eine öffentliche Website."
         : "Prüfe die Dateigrösse und die index.html deines Exports.");

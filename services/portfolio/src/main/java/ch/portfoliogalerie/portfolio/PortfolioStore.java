@@ -40,14 +40,17 @@ class PortfolioStore implements ApplicationRunner {
     private final ObjectMapper json;
     private final URI websiteOrigin;
     private final Path legacy;
+    private final int dailyLinkLimit;
 
     PortfolioStore(JdbcTemplate db, ObjectMapper json, @Value("${gallery.root}") String root,
                    @Value("${gallery.website-origin}") URI websiteOrigin,
-                   @Value("${gallery.import-legacy}") boolean importLegacy) {
+                   @Value("${gallery.import-legacy}") boolean importLegacy,
+                   @Value("${gallery.daily-link-limit:0}") int dailyLinkLimit) {
         this.db = db;
         this.json = json;
         this.websiteOrigin = websiteOrigin;
         this.legacy = importLegacy ? Path.of(root) : null;
+        this.dailyLinkLimit = dailyLinkLimit;
     }
 
     @Override
@@ -96,8 +99,18 @@ class PortfolioStore implements ApplicationRunner {
             Integer.class, id, actor.id()) == 1;
     }
 
+    @Transactional
     void register(Accounts.User actor, Site site) {
         Instant now = Instant.now();
+        if (site.linked() && dailyLinkLimit > 0) {
+            // Serialize the quota check across instances. Prepared drafts also consume rendering resources.
+            if (Boolean.TRUE.equals(db.queryForObject("SELECT blocked FROM gallery_users WHERE id = ? FOR UPDATE",
+                    Boolean.class, actor.id()))) throw Accounts.forbidden();
+            int count = db.queryForObject("""
+                SELECT COUNT(*) FROM gallery_sites WHERE user_id = ? AND linked = TRUE AND created_at > ?
+                """, Integer.class, actor.id(), now.minus(Duration.ofDays(1)).toEpochMilli());
+            if (count >= dailyLinkLimit) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        }
         db.update("""
             INSERT INTO gallery_sites (site_id, site_url, linked, user_id, stage, created_at, expires_at)
             VALUES (?, ?, ?, ?, 'DRAFT', ?, ?)

@@ -155,7 +155,7 @@ const server = createServer(async (request, response) => {
     });
     response.end(bytes);
   } catch (error) {
-    if (!(error instanceof PreviewError)) console.error("Preview rendering failed:", error.message);
+    if (!(error instanceof PreviewError)) console.error("Preview failed for site", match[1], error.name);
     json(response, error instanceof PreviewError ? error.status : 502, {
       detail: error instanceof PreviewError ? error.message : "The preview could not be rendered.",
     });
