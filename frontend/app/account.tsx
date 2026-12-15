@@ -24,9 +24,11 @@ function SignIn({ mode, target, refresh }: Readonly<{ mode: Session["mode"]; tar
   useEffect(() => {
     const login = new URLSearchParams(window.location.search).get("login");
     if (!login) return;
-    window.history.replaceState(null, "", next);
     const message = login === "blocked" ? "Dein Konto wurde gesperrt." : "Die Anmeldung wurde abgebrochen oder ist abgelaufen.";
-    const timer = setTimeout(() => setError(message), 0);
+    const timer = setTimeout(() => {
+      window.history.replaceState(window.history.state, "", next);
+      setError(message);
+    }, 0);
     return () => clearTimeout(timer);
   }, [next]);
 

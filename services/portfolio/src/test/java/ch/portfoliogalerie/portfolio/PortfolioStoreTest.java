@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.Cookie;
 import tools.jackson.databind.ObjectMapper;
@@ -52,7 +53,7 @@ class PortfolioStoreTest {
     }
 
     private PortfolioStore openStore() throws IOException {
-        var store = new PortfolioStore(db, new ObjectMapper(), directory.toString(), URI.create("http://127.0.0.1:3223"), true);
+        var store = new PortfolioStore(db, new ObjectMapper(), directory.toString(), URI.create("http://127.0.0.1:3223"), true, 0);
         store.run(null);
         return store;
     }
@@ -124,6 +125,19 @@ class PortfolioStoreTest {
     }
 
     @Test
+    void limitsCostlyUrlDraftsPerAccountOverARollingDay() {
+        var store = new PortfolioStore(db, new ObjectMapper(), directory.toString(), URI.create("https://example.org"), false, 1);
+        var first = new PortfolioStore.Site(UUID.randomUUID(), URI.create("https://example.org/1"), true);
+        var second = new PortfolioStore.Site(UUID.randomUUID(), URI.create("https://example.org/2"), true);
+        store.register(creator, first);
+        assertEquals(429, assertThrows(ResponseStatusException.class, () -> store.register(creator, second)).getStatusCode().value());
+        store.register(other, second);
+        db.update("UPDATE gallery_sites SET created_at = 0 WHERE site_id = ?", first.siteId());
+        store.register(creator, new PortfolioStore.Site(UUID.randomUUID(), first.siteUrl(), true));
+        assertEquals(3, db.queryForObject("SELECT COUNT(*) FROM gallery_sites", Integer.class));
+    }
+
+    @Test
     void retriesIncompleteRemovalsAndPreservesLiveSites() throws IOException {
         var store = openStore();
         var expired = new PortfolioStore.Site(UUID.randomUUID(), URI.create("https://example.org"), true);
@@ -152,6 +166,41 @@ class PortfolioStoreTest {
         assertEquals(1, cleanup.purge());
         assertEquals(live, store.visible(live.siteId(), creator));
         assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM gallery_sites", Integer.class));
+    }
+
+    @Test
+    void verifiesOAuthStateAndPkceAndOnlyRedirectsToGalleryPages() {
+        var provider = new GitHubLogin(new ObjectMapper(), accounts, "test-id", "test-secret") {
+            private String redeemed;
+            @Override Identity redeem(String code, String verifier) {
+                assertEquals("test-code", code);
+                redeemed = verifier;
+                return new Identity(owner.id(), owner.login());
+            }
+        };
+        var controller = new AuthController(accounts, provider, false);
+        var start = controller.start("https://other.example/");
+        String flowCookie = start.getHeaders().getFirst("Set-Cookie").split(";")[0].split("=", 2)[1];
+        String[] flow = flowCookie.split("\\.");
+        assertEquals("galerie", flow[2]);
+        String query = start.getHeaders().getLocation().getQuery();
+        assertTrue(query.contains("code_challenge=" + Accounts.digest(flow[1])));
+        assertFalse(query.contains(flow[1]));
+        assertFalse(query.contains("test-secret"));
+        var request = new MockHttpServletRequest();
+        request.setCookies(new Cookie("__Host-gallery_oauth", flowCookie));
+        var invalid = controller.callback(Accounts.randomToken(), "test-code", request, new MockHttpServletResponse());
+        assertEquals("/admin?login=failed", invalid.getHeaders().getLocation().toString());
+        assertNull(provider.redeemed);
+        var response = new MockHttpServletResponse();
+        var valid = controller.callback(flow[0], "test-code", request, response);
+        assertEquals("/galerie", valid.getHeaders().getLocation().toString());
+        assertEquals(flow[1], provider.redeemed);
+        assertEquals(2, response.getHeaders("Set-Cookie").size());
+        var session = response.getCookie("__Host-gallery_session");
+        assertTrue(session.getSecure());
+        request.setCookies(session);
+        assertEquals(owner, accounts.require(request));
     }
 
     @Test
