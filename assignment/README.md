@@ -4,9 +4,9 @@
 
 ## Was setzt die Gruppe um?
 
-Wir entwickeln eine Galerie für Portfolio-Websites. Ersteller wählen den Ordner ihrer fertigen Website aus und veröffentlichen ihn mit Titel, Beschreibung und Tags. Sie können die Original-Website, ihr GitHub-Repository und ihre Social-Profile verlinken sowie einen Design-Prompt zum Kopieren hinterlegen.
+Wir entwickeln eine Galerie für Portfolio-Websites. Nach der Anmeldung können Ersteller eine öffentliche URL einreichen oder in der lokalen Version den Ordner ihrer fertigen Website auswählen. Sie ergänzen Titel, Beschreibung, Tags, GitHub-Repository, Social-Profile und einen Design-Prompt zum Kopieren.
 
-Die Galerie zeigt automatisch gerenderte Vorschaubilder. Ein Klick öffnet die hochgeladene Website in einer interaktiven Ansicht, in der Besucher scrollen und Unterseiten öffnen können. **Website öffnen** führt zur Original-URL oder zur gehosteten Website des Uploads.
+Die Galerie zeigt automatisch gerenderte Vorschaubilder. Ein Klick öffnet die Website in einer interaktiven Ansicht, soweit der Anbieter die Einbettung erlaubt. Besucher können scrollen und Unterseiten öffnen. **Website öffnen** führt zur Original-URL oder zur gehosteten Website des Uploads. In der Verwaltung können Mitglieder ihre eigenen Einträge bearbeiten. Owner können alle Einträge moderieren und Konten sperren.
 
 ## Technische Microservices
 
@@ -21,9 +21,9 @@ Die Galerie zeigt automatisch gerenderte Vorschaubilder. Ein Klick öffnet die h
 
 | Dienst | Aufgabe | Datenaustausch |
 | --- | --- | --- |
-| Portfolio-Service | Speichert und lädt veröffentlichte Einträge. | Verknüpft die `siteId` des Uploads mit Titel, Tags, Links und optionalem Prompt. |
-| Website-Service | Prüft, speichert und liefert die hochgeladenen Website-Dateien aus. | Gibt beim Upload eine `siteId` und die URL der Website zurück. |
-| Preview-Service | Rendert die Startseite eines Uploads in Chromium und speichert das Vorschaubild. | Lädt die Website anhand der `siteId` und liefert einen PNG-Screenshot an die Galerie. |
+| Portfolio-Service | Verwaltet Anmeldung, Einträge, Berechtigungen und Papierkorb. | Verknüpft die `siteId` mit dem Konto und den Projektangaben. |
+| Website-Service | Prüft eingereichte Adressen und liefert lokale Website-Exporte aus. | Gibt beim Registrieren eine `siteId` und die URL der Website zurück. |
+| Preview-Service | Rendert die Website in Chromium und speichert das Vorschaubild. | Prüft die Freigabe für die `siteId` und liefert einen PNG-Screenshot an die Galerie. |
 
 Portfolio- und Website-Service laufen mit Spring Boot. Der Preview-Service verwendet Node.js und Playwright. Fällt das Rendering aus, kann die Galerie einen Platzhalter anzeigen. Die interaktive Website wird weiterhin vom Website-Service geliefert.
 
@@ -46,14 +46,17 @@ flowchart LR
     subgraph Platform[Portfolio-Galerie]
         Gateway --> Frontend[Frontend]
         Gateway --> Portfolio[Portfolio-Service]
-        Gateway --> Website[Website-Service]
+        Portfolio -->|Registrierung| Website[Website-Service]
         Gateway --> Preview[Preview-Service]
         Gateway -.->|Dienstadressen| Eureka[Eureka]
-        Portfolio -->|Upload prüfen| Gateway
+        Preview -->|Sichtbarkeit prüfen| Portfolio
+        Portfolio --> Datenbank[(H2)]
         Preview -->|Startseite rendern| Website
     end
     Browser -->|Website in Live-Vorschau| Website
+    Preview -->|Öffentliche URL rendern| External[Externe Website]
+    Browser -->|Wenn Einbettung erlaubt| External
     Monitor[Monitoring] -.->|Health-Checks| Platform
 ```
 
-Die Startseite zeigt gerahmte Vorschaubilder an einer Galeriewand. Die Galerie bietet das eckige Raster und einen eigenen Link für jedes Portfolio. In der Detailansicht nutzt die Website die verfügbare Breite und ist in ihren Originalfarben bedienbar. Projektlinks und Design-Prompt stehen unter der Website. [Entwürfe zur Seitenstruktur](../docs/design/seitenstruktur/README.md)
+Die Skizze zeigt die sieben Dienste für die lokale Vorführung. In der [Cloud-Variante](../docs/vercel.md) übernehmen Vercel und PostgreSQL Teile der Infrastruktur. Die Startseite zeigt gerahmte Vorschaubilder an einer Galeriewand. In der Detailansicht nutzt die Website die verfügbare Breite und ist in ihren Originalfarben bedienbar. Projektlinks und Design-Prompt stehen unter der Website. [Ansichten und Feedbackbogen](../docs/design/studio/README.md)

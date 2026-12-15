@@ -1,8 +1,8 @@
 # Portfolio-Galerie
 
-Entdecke Portfolio-Websites und probiere sie direkt aus. Für ein neues Portfolio reicht eine **öffentliche URL**. Alternativ kannst du den Ordner eines statischen Website-Exports auswählen. Beide Varianten erhalten eine Galerie-Detailseite mit Direktlink und optionalen Socials, Repository und Design-Prompt.
+Entdecke Portfolio-Websites und probiere sie direkt aus. Nach der Anmeldung reicht eine **öffentliche URL** für ein neues Portfolio. Lokal kannst du auch den Ordner eines statischen Website-Exports auswählen. Jeder Eintrag erhält eine eigene Detailseite mit Direktlink, optionalen Socials, Repository und Design-Prompt.
 
-**[Elf Ansichten und Feedbackbogen](docs/design/studio/README.md)** · [Website per URL](docs/website-per-url.md) · [Lokal starten](#lokal-starten)
+**[16 Ansichten und Feedbackbogen](docs/design/studio/README.md)** · [Website per URL](docs/website-per-url.md) · [Lokal starten](#lokal-starten) · [Vercel einrichten](docs/vercel.md)
 
 [![Eine gerahmte Website zeigt beim Hover ihre Originalfarben.](frontend/public/studio/images/02-farbe.jpg)](docs/design/studio/README.md)
 
@@ -24,7 +24,8 @@ Beim Öffnen der Startseite erscheinen der Willkommensgruss, der Titel und eine 
 | `/galerie` | Grosse oder kompakte Vorschauen, Suche mit `/`, Tag-Filter und lokale Merkliste |
 | `/galerie/[slug]` | Teilbare Portfolio-URL mit interaktiver Website, Direktlink und Projektlinks |
 | `/hochladen` | URL eingeben oder Ordner auswählen, Vorschau prüfen und veröffentlichen |
-| `/studio/index.html` | Elf Ideen einzeln bewerten und Feedback kopieren |
+| `/admin` | Eigene Websites bearbeiten, Papierkorb öffnen und als Owner alle Einträge und Konten verwalten |
+| `/studio/index.html` | 16 Ideen einzeln bewerten und Feedback kopieren |
 
 - [A · Kartenraster](docs/design/a-kartenraster.png)
 - [B · Editorial](docs/design/b-editorial.png)
@@ -38,20 +39,32 @@ Voraussetzungen sind Java 21, Maven und Node.js ab 22.
 ```sh
 npm ci
 npx playwright install chromium
-npm start
+npm run demo
 ```
 
-Die Startseite ist unter [localhost:3210](http://localhost:3210/) erreichbar. `npm run seed` lädt in einem zweiten Terminal drei mitgelieferte Beispiel-Websites über das Gateway hoch. Das Beispiel **Orbit Studio** enthält eine Projekt-Unterseite und einen kopierbaren Design-Prompt. **Signal Works** hat einen Button, der die Farbreihenfolge wechselt.
+Öffne die [Startseite](http://127.0.0.1:3210/). Beim ersten Start erscheinen drei Beispiel-Websites. Öffne die [Verwaltung](http://127.0.0.1:3210/admin) oder das Konto-Symbol in der Galerie. Über **Abmelden** kannst du die Rolle wechseln.
+
+| Lokales Testkonto | Ausprobieren |
+| --- | --- |
+| Creator | Die drei mitgelieferten Websites bearbeiten, entfernen und wiederherstellen |
+| Designer | Mit einem anfangs leeren Konto eine eigene Website veröffentlichen |
+| Owner | Alle Websites ausblenden, freigeben oder in den Papierkorb legen. Konten sperren und entsperren |
+
+Einträge verschwinden beim Entfernen sofort aus der Galerie. Sieben Tage lang ist die Wiederherstellung möglich. Ein von einem Owner entfernter fremder Eintrag bleibt danach bis zur Freigabe verborgen. [Verwaltung in Bildern](docs/design/studio/README.md#12-bis-16--konto-und-verwaltung)
 
 [Zum Feedbackbogen](http://localhost:3210/studio/index.html) – Hier kannst du die Bilder mit **Behalten**, **Ändern** oder **Weglassen** bewerten. Die Auswahl bleibt im Browser. Über «Feedback kopieren» bekommst du alle Bewertungen als Text.
 
-`npm start` baut das Frontend vor dem Start der Dienste. Für Änderungen am Frontend ist `npm run dev` der Entwicklungsmodus. Falls die Standardports belegt sind, startet `npm run start -- --port=3230` die Dienste auf 3230 bis 3236. Für die Beispieldaten mit geändertem Port verwende `GALLERY_PORT=3230 npm run seed`.
+Bei belegten Ports startet `npm run demo -- --port=3240` die sieben Dienste auf 3240 bis 3246. Für den Entwicklungsmodus mit Testkonten nutze `npm run dev -- --demo-auth`. Der Rollenwechsel ist für lokale Tests vorgesehen. Die Demo verwendet eine eigene H2-Datenbank und speichert die Exporte und Bilder in `.data-demo/`. Für dieselbe lokale Datenbank kann nur eine Instanz laufen.
 
-Die Website-Dateien, Portfolio-Einträge und Vorschaubilder werden in `.data/` gespeichert. `GALLERY_DATA_DIR` kann auf ein anderes lokales Verzeichnis zeigen. `MAVEN_BIN` kann auf eine vorhandene Maven-Binary zeigen, falls `mvn` nicht auf dem Pfad liegt.
+`npm start` verwendet `.data/` und den GitHub-Login. Ohne konfigurierte OAuth-App bleibt die Galerie auf dieser Instanz zum Lesen geöffnet. Die Adresse für eine lokale OAuth-App ist `http://127.0.0.1:3210/api/auth/github/callback`. Übergib `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` und `GALLERY_OWNER_IDS` als Umgebungsvariablen. Bestehende JSON-Einträge werden einmalig importiert. Nur Owner dürfen Einträge ohne zugeordnetes Konto verwalten. `GALLERY_DATA_DIR` kann auf einen anderen lokalen Ordner zeigen. `MAVEN_BIN` kann eine vorhandene Maven-Binary auswählen.
+
+## Online-Betrieb
+
+Die [Vercel-Anleitung](docs/vercel.md) beschreibt den Betrieb mit vier Services, GitHub-Login, PostgreSQL, privatem Bildspeicher und täglicher Bereinigung. Der öffentliche Upload nimmt URLs entgegen. `npm run check:cloud` prüft die Backend-Images mit isolierten Testdaten und Docker Compose.
 
 ## Website hinzufügen
 
-1. Öffne [Website hinzufügen](http://localhost:3210/hochladen) und gib eine öffentliche Adresse ein. Eine Domain ohne Protokoll wird mit HTTPS ergänzt. Alternativ wähle **Ordner** für einen statischen Export mit einer `index.html` auf der obersten Ebene.
+1. Öffne [Website hinzufügen](http://127.0.0.1:3210/hochladen), melde dich an und gib eine öffentliche Adresse ein. Eine Domain ohne Protokoll wird mit HTTPS ergänzt. Alternativ wähle lokal **Ordner** für einen statischen Export mit einer `index.html` auf der obersten Ebene.
 2. **Vorschau laden** zeigt das Bild vorab. Dieser Schritt ist optional und speichert die Quelle bereits lokal. Bei URLs kann der geladene Seitentitel übernommen werden. Ohne Vorschau verwendet die Galerie die Domain. Beim Ordner gibst du selbst einen Titel an.
 3. Ergänze bei Bedarf Tags, Beschreibung, Socials, ein Repository und einen Prompt. Klicke auf **Portfolio veröffentlichen**.
 4. In der Galerie werden Websites beim Hover und beim Tastaturfokus farbig. Öffne ein Portfolio, um es zu testen. Wenn die Website keine Einbettung zulässt, bleibt bei erfolgreichem Rendering ein anklickbares Bild. Der Direktlink funktioniert auch ohne Vorschau.
@@ -68,11 +81,11 @@ flowchart LR
     Browser --> Gateway
     Gateway --> Frontend
     Gateway --> Portfolio
-    Gateway --> Website
     Gateway --> Preview
     Gateway --> Monitoring
-    Portfolio -->|Website-Metadaten| Gateway
-    Preview -->|Quelle prüfen| Gateway
+    Portfolio -->|Website registrieren| Website
+    Portfolio -->|Konten und Einträge| Datenbank[(H2)]
+    Preview -->|Sichtbarkeit und Quelle prüfen| Portfolio
     Preview -->|Website rendern| Website
     Preview -->|Öffentliche Ressourcen abrufen| Extern[Externe Website]
     Browser -->|Live-Vorschau auf eigener Origin| Website
@@ -85,7 +98,7 @@ flowchart LR
 | --- | --- | --- |
 | Gateway | `3210` | Spring Cloud Gateway leitet HTTP-Anfragen anhand von Eureka-Einträgen weiter. |
 | Frontend | `3211` | Next.js zeigt die Galerie, das Upload-Formular und die interaktive Vorschau. |
-| Portfolio | `3212` | Spring Boot verwaltet die veröffentlichten Metadaten. |
+| Portfolio | `3212` | Spring Boot verwaltet Konten, Rechte, Entwürfe, Einträge und Papierkorb. |
 | Website | `3213` | Spring Boot registriert öffentliche URLs, prüft statische Exporte und liefert Website-Dateien aus. |
 | Preview | `3214` | Playwright rendert verlinkte und hochgeladene Websites und meldet Einbettungsbeschränkungen. |
 | Monitoring | `3215` | Das Dashboard prüft die Health-Endpunkte der sieben Komponenten. |
@@ -95,6 +108,12 @@ Die Galerie läuft lokal auf dem Gateway. Die statische Website wird separat üb
 
 | Schnittstelle am Gateway | Zweck |
 | --- | --- |
+| `GET /api/auth/session` | Meldet das aktuelle Konto, die Art der Anmeldung und die Verfügbarkeit von Ordnern. |
+| `GET /api/manage` | Eigene Einträge, für Owner zusätzlich fremde Einträge und Konten. |
+| `PUT /api/portfolios/{slug}` | Ändert die Projektangaben. |
+| `DELETE /api/portfolios/{slug}` | Verschiebt einen Eintrag für sieben Tage in den Papierkorb. |
+| `PATCH /api/portfolios/{slug}` | Stellt wieder her oder ändert als Owner die Sichtbarkeit. |
+| `PATCH /api/manage/users/{id}` | Sperrt oder entsperrt ein Konto als Owner. |
 | `POST /api/sites` | Nimmt `{"url":"https://example.org/"}` als JSON oder einen statischen Export als `application/zip` an und liefert `siteId`, `siteUrl` und `linked`. |
 | `GET /api/sites/{siteId}` | Liefert die registrierte Adresse und die Art der Quelle. |
 | `POST /api/portfolios` | Verknüpft `siteId` mit Titel, Beschreibung, Tags, Links und Prompt. |
@@ -120,6 +139,6 @@ Mit `npm run start -- --review` erzeugst du die [Dokumentationsbilder](docs/desi
 
 Für den Ende-zu-Ende-Test eignet sich der Ordner `examples/orbit`. Prüft die frisch gerenderte Karte, die Navigation zur Unterseite im Iframe, die hinterlegten Social- und Repo-Links, **Prompt kopieren** und den Direktlink. Beim Direktlink sind die Fälle mit Original-URL und mit gehosteter URL vorgesehen.
 
-Für einen reproduzierbaren Ausfalltest startet ihr `npm start -- --without-preview` und in einem zweiten Terminal `npm run dev:preview`. Sobald die Vorschau funktioniert, beendet ihr den zweiten Prozess und ladet die Galerie neu. Ein neuer Eintrag soll einen Platzhalter erhalten und weiter anklickbar sein. Das Monitoring soll den Preview-Service als ausgefallen anzeigen. Bereits im Browser gespeicherte Vorschaubilder können weiter sichtbar bleiben.
+Für einen manuellen Ausfalltest brauchen beide Prozesse denselben zufälligen Dienstschlüssel. Setze in zwei Terminals denselben Wert für `GALLERY_SERVICE_KEY`, den du einmal mit `openssl rand -hex 32` erzeugst. Starte `npm run demo -- --without-preview` und im zweiten Terminal `GALLERY_DATA_DIR="$PWD/.data-demo" npm run dev:preview`. Stoppe den zweiten Prozess und lade die Galerie neu. Ein neuer Eintrag zeigt einen Platzhalter, der Direktlink bleibt verfügbar. Das Monitoring meldet den Ausfall.
 
 Der Wechsel von einer Galerie-Karte in eine grosse Live-Vorschau orientiert sich am [Vorschauablauf von 21st.dev](https://21st.dev/changelog).

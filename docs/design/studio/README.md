@@ -4,7 +4,7 @@ Alle Bilder zeigen die laufende Galerie auf dem Branch `feature/gallery-studio`.
 
 **[Feedbackbogen öffnen](http://localhost:3210/studio/index.html)** · [Zum lokalen Start](../../../README.md#lokal-starten) · [URL-Funktion im Detail](../../website-per-url.md)
 
-1. Mit den Pfeilen oder der Auswahlliste blätterst du durch elf Ansichten. Ein Klick auf das Bild öffnet es in Originalgrösse.
+1. Mit den Pfeilen oder der Auswahlliste blätterst du durch 16 Ansichten. Ein Klick auf das Bild öffnet es in Originalgrösse.
 2. Wähle **Behalten**, **Ändern** oder **Weglassen**. Ein zweiter Klick hebt die Auswahl auf. Du kannst auch nur eine Notiz schreiben.
 3. **Feedback kopieren** sammelt deine Bewertungen und Notizen zum Einfügen in den Chat. Der Bogen speichert sie im lokalen Browserspeicher für diese Adresse. Er sendet sie an keinen Server.
 
