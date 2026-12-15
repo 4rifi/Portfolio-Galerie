@@ -6,7 +6,7 @@ Entdecke Portfolio-Websites und probiere sie direkt aus. Nach der Anmeldung reic
 
 [![Eine gerahmte Website zeigt beim Hover ihre Originalfarben.](frontend/public/studio/images/02-farbe.jpg)](docs/design/studio/README.md)
 
-Die Projektdefinition für Modul 321 enthält den Fun-Faktor, die Gruppenmitglieder, die sieben Dienste und die Skizze. [Abgabe im Ordner `assignment`](assignment/README.md)
+Im [Abgabeordner für Modul 321](assignment/README.md) findest du die Projektdefinition, die Gruppenmitglieder und die Skizze der sieben Dienste. Zur [ersten Repo-Abgabe](assignment/README.md#erste-repo-abgabe) sind das Tafelbild, die Services und die Pipeline-Skripte direkt verlinkt.
 
 ## Mini-Demo
 

@@ -2,6 +2,18 @@
 
 **Modul 321 – Eigene App mit Microservices**
 
+## Erste Repo-Abgabe
+
+Das [Tafelbild vom 15. Dezember](IMG_7595.JPG) nennt die Ziele für die erste funktionsfähige Version. Die folgenden Links führen direkt zu den Nachweisen im Repository.
+
+| Ziel | Wo lässt sich das prüfen? |
+| --- | --- |
+| Erste Version ausprobieren | [Lokale Demo starten](../README.md#lokal-starten), als **Creator** anmelden und den Ordner [examples/orbit](../examples/orbit) unter einem eigenen Titel hochladen. In der Live-Vorschau öffnet **Selected work** die Unterseite. |
+| Erste Services | Der [Website-Service](../services/website) registriert die Website. Der [Portfolio-Service](../services/portfolio) speichert den Eintrag. Der [Preview-Service](../services/preview) erstellt das Vorschaubild. |
+| Erste Pipeline-Skripte | [CI](../.github/workflows/ci.yml) prüft Java, TypeScript und den Code-Stil. [Integrationstests](../.github/workflows/local-checks.yml) prüfen unter anderem den Upload und den Ausfall des Preview-Service. |
+
+**Docker** steht auf der Tafel als Frage. Das [Dockerfile](../Dockerfile) definiert bereits je ein Image für die drei fachlichen Dienste. Der [Compose-Test](../compose.cloud-check.yml) startet sie zusammen mit PostgreSQL in einem isolierten Netzwerk. Er lässt sich mit `npm run check:cloud` ausführen.
+
 ## Was setzt die Gruppe um?
 
 Wir entwickeln eine Galerie für Portfolio-Websites. Nach der Anmeldung können Ersteller eine öffentliche URL einreichen oder in der lokalen Version den Ordner ihrer fertigen Website auswählen. Sie ergänzen Titel, Beschreibung, Tags, GitHub-Repository, Social-Profile und einen Design-Prompt zum Kopieren.
