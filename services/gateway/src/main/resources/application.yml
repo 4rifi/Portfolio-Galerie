@@ -2,6 +2,11 @@ server:
   address: 127.0.0.1
   port: 3210
 spring:
+  http:
+    clients:
+      # A shared gateway must never remember a visitor's cookies or follow OAuth redirects.
+      cookie-handling: disable
+      redirects: dont-follow
   application:
     name: gateway
   cloud:
@@ -12,11 +17,7 @@ spring:
             - id: portfolios
               uri: lb://portfolio
               predicates:
-                - Path=/api/portfolios,/api/portfolios/**
-            - id: sites
-              uri: lb://website
-              predicates:
-                - Path=/api/sites,/api/sites/**
+                - Path=/api/portfolios,/api/portfolios/**,/api/sites,/api/sites/**,/api/auth/**,/api/manage,/api/manage/**
             - id: previews
               uri: lb://preview
               predicates:
