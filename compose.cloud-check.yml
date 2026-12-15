@@ -1,0 +1,61 @@
+# Disposable local checks for the exact services built from the cloud image targets.
+name: portfolio-gallery-cloud-check
+services:
+  db:
+    image: postgres:17-alpine
+    tmpfs: ["/var/lib/postgresql/data"]
+    environment:
+      POSTGRES_USER: gallery
+      POSTGRES_PASSWORD: local-check
+      POSTGRES_DB: gallery
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U gallery -d gallery"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  portfolio:
+    build:
+      context: .
+      target: portfolio
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      WEBSITE_URL: http://website:8080
+      PREVIEW_URL: http://preview:8080
+      GALLERY_SERVICE_KEY: local-integration-check-key-disabled-in-production
+      GALLERY_PUBLIC_ORIGIN: https://gallery.example
+      GALLERY_JDBC_URL: jdbc:postgresql://db:5432/gallery
+      GALLERY_DB_USER: gallery
+      GALLERY_DB_PASSWORD: local-check
+      GALLERY_OWNER_IDS: "1"
+      CRON_SECRET: local-integration-check-cron-disabled-in-production
+      GITHUB_CLIENT_ID: local-check
+      GITHUB_CLIENT_SECRET: local-check
+  website:
+    build:
+      context: .
+      target: website
+    environment:
+      PORT: "8080"
+      GALLERY_SERVICE_KEY: local-integration-check-key-disabled-in-production
+  preview:
+    build:
+      context: .
+      target: preview
+    environment:
+      PORT: "8080"
+      PORTFOLIO_URL: http://portfolio:8080
+      GALLERY_SERVICE_KEY: local-integration-check-key-disabled-in-production
+      BLOB_READ_WRITE_TOKEN: local-check-never-sent
+  check:
+    image: node:24-bookworm-slim
+    profiles: [test]
+    working_dir: /checks
+    volumes:
+      - ./scripts/check-cloud.mjs:/checks/check-cloud.mjs:ro
+    command: ["node", "check-cloud.mjs"]
+networks:
+  default:
+    internal: true

@@ -10,12 +10,24 @@ on:
       - 'scripts/**'
       - 'package*.json'
       - 'pom.xml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'compose.cloud-check.yml'
+      - 'vercel.json'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  cloud-images:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and check the cloud images on an isolated Docker network
+        run: sh scripts/check-cloud.sh
+
   postgres:
     runs-on: ubuntu-22.04
     timeout-minutes: 10
