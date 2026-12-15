@@ -4,6 +4,7 @@ next-env.d.ts
 out/
 target/
 .data/
+.data-e2e/
 *.tsbuildinfo
 .env*
 !.env.example

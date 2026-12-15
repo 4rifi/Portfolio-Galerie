@@ -11,6 +11,7 @@
     "build:demo": "node scripts/build-demo.mjs",
     "typecheck": "npm run typecheck --workspace frontend",
     "lint": "npm run lint --workspace frontend",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "check": "node scripts/check.mjs"
   }
 }

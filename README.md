@@ -93,10 +93,15 @@ npm run lint
 npm run build
 ```
 
-Der lokale Check hat Typecheck, Lint, den Frontend-Build und vier Maven-Tests bestanden. Der Test mit MockMvc lädt ein ZIP über den HTTP-Controller hoch und prüft den Abruf der Startseite, einer Projekt-Unterseite und des Stylesheets. Für den Ordnertransfer wurde geprüft, dass der Website-Service die erzeugten Upload-Daten samt Unterseite und Stylesheet korrekt speichert. Die statische Mini-Demo wird im GitHub-Pages-Workflow im Browser geprüft. Der Ende-zu-Ende-Test über das Gateway und der Ausfalltest stehen noch aus.
+Der lokale Check hat Typecheck, Lint, den Frontend-Build und vier Maven-Tests bestanden. Der Test mit MockMvc lädt ein ZIP über den HTTP-Controller hoch und prüft den Abruf der Startseite, einer Projekt-Unterseite und des Stylesheets. Für den Ordnertransfer wurde geprüft, dass der Website-Service die erzeugten Upload-Daten samt Unterseite und Stylesheet korrekt speichert. Die statische Mini-Demo wird im GitHub-Pages-Workflow im Browser geprüft.
 
-Für den Ende-zu-Ende-Test eignet sich der Ordner `examples/orbit`. Prüft die frisch gerenderte Karte, die Navigation zur Unterseite im Iframe, die hinterlegten Social- und Repo-Links, **Prompt kopieren** und den Direktlink. Beim Direktlink sind die Fälle mit Original-URL und mit gehosteter URL vorgesehen.
+Der Ende-zu-Ende-Test und der Ausfalltest laufen gegen die gestartete Galerie. Startet sie ohne Preview-Service und mit eigenem Datenordner, damit die Testeinträge nicht in `.data/` landen. Danach startet ihr den Test in einem zweiten Terminal.
 
-Für einen reproduzierbaren Ausfalltest startet ihr `npm run dev -- --without-preview` und in einem zweiten Terminal `npm run dev:preview`. Sobald die Vorschau funktioniert, beendet ihr den zweiten Prozess und ladet die Galerie neu. Ein neuer Eintrag soll einen Platzhalter erhalten und weiter anklickbar sein. Das Monitoring soll den Preview-Service als ausgefallen anzeigen. Bereits im Browser gespeicherte Vorschaubilder können weiter sichtbar bleiben.
+```sh
+GALLERY_DATA_DIR=.data-e2e npm run dev -- --without-preview
+npm run check
+```
+
+Das Skript startet den Preview-Service selbst und lädt `examples/orbit` zweimal über das Upload-Formular hoch. Es prüft die gerenderte Karte mit Farbwechsel beim Hover, die Unterseite im Iframe, die Social- und Repo-Links, **Prompt kopieren**, Suche und Tag-Filter sowie den Direktlink zur gehosteten Website samt Unterseite und Stylesheet. Danach beendet es den Preview-Service. Der zweite Eintrag muss einen Platzhalter zeigen und weiter anklickbar sein, und das Monitoring muss den Preview-Service als ausgefallen melden. Jeder Durchlauf veröffentlicht zwei Einträge mit dem Tag `E2E`. Der Direktlink mit hinterlegter Original-URL ist noch nicht abgedeckt.
 
 Der Wechsel von einer Galerie-Karte in eine grosse Live-Vorschau orientiert sich am [Vorschauablauf von 21st.dev](https://21st.dev/changelog).
