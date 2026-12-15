@@ -44,6 +44,8 @@ services:
     build:
       context: .
       target: preview
+    security_opt:
+      - seccomp=${GALLERY_SECCOMP_FILE:?Use npm run check:cloud}
     environment:
       PORT: "8080"
       PORTFOLIO_URL: http://portfolio:8080
